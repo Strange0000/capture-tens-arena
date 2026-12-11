@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/arena_content_area.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
@@ -60,7 +62,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               ),
             ),
           ),
-          SafeArea(
+          ArenaContentArea(
+            maxWidth: 1080,
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: Color(0xFF48E5C2)))
                 : Column(

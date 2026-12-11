@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/arena_content_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TutorialScreen extends StatefulWidget {
@@ -114,7 +116,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
             ),
           ),
 
-          SafeArea(
+          ArenaContentArea(
+            maxWidth: 720,
             child: Column(
               children: [
                 // Skip button

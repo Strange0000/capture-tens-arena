@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/arena_content_area.dart';
+
 class ReplayScreen extends StatelessWidget {
   const ReplayScreen({super.key});
 
@@ -33,7 +35,8 @@ class ReplayScreen extends StatelessWidget {
             child: Container(color: const Color(0xFF090E17).withOpacity(0.75)),
           ),
 
-          SafeArea(
+          ArenaContentArea(
+            maxWidth: 760,
             child: entries.isEmpty
                 ? Center(
                     child: Column(

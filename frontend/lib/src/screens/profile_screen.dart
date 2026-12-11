@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/arena_content_area.dart';
 import 'package:provider/provider.dart';
 
 import '../models/rank_info.dart';
@@ -63,7 +65,8 @@ class ProfileScreen extends StatelessWidget {
           ),
 
           // Scrollable content
-          SafeArea(
+          ArenaContentArea(
+            maxWidth: 880,
             child: ListView(
               padding: const EdgeInsets.only(bottom: 40),
               children: [
