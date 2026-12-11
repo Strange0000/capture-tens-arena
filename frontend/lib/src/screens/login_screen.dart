@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../services/auth_service.dart' show GoogleSwitchResult;
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/tournament_cover.dart';
 import '../widgets/arena_loading.dart';
 import '../widgets/hero_card_fan.dart';
 import '../widgets/royal_widgets.dart';
@@ -229,287 +230,86 @@ class _LoginScreenState extends State<LoginScreen>
     final app = context.watch<AppState>();
     final hasCached = app.hasCachedSession;
 
-    return Scaffold(
-      body: MouseRegion(
-        onHover: (event) {
-          final size = MediaQuery.of(context).size;
-          if (size.width > 0 && size.height > 0) {
-            setState(() {
-              _mouseX = ((event.position.dx / size.width) * 2 - 1).clamp(-1.0, 1.0);
-              _mouseY = ((event.position.dy / size.height) * 2 - 1).clamp(-1.0, 1.0);
-            });
-          }
-        },
-        onExit: (_) {
-          setState(() {
-            _mouseX = 0.0;
-            _mouseY = 0.0;
-          });
-        },
-        child: Stack(
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final form = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Royal Casino felt background — deep green felt,
-            // soft gold light from above, faint suit glyphs.
-            const Positioned.fill(child: RoyalBackground(child: SizedBox.shrink())),
-            // Main content
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: TweenAnimationBuilder<Offset>(
-                  tween: Tween<Offset>(
-                    begin: Offset.zero,
-                    end: Offset(_mouseX * 5, _mouseY * 5),
-                  ),
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, offset, child) => Transform.translate(
-                    offset: offset,
-                    child: child,
-                  ),
-                  child: SafeArea(
-                    child: FadeTransition(
-                      opacity: CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return Center(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 420),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(height: 12),
-
-                                    // Title — gold-foil luxury marquee
-                                    ShaderMask(
-                                      shaderCallback: (bounds) => const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Color(0xFFFFF2C2),
-                                          Color(0xFFFFD166),
-                                          Color(0xFFFFC857),
-                                          Color(0xFFD4A017),
-                                        ],
-                                      ).createShader(bounds),
-                                      child: const Text(
-                                        'CAPTURE TENS ARENA',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: 4.0,
-                                          color: Colors.white,
-                                          height: 1.1,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          width: 48,
-                                          height: 1,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                Colors.transparent,
-                                                ArenaColors.gold.withOpacity(0.65),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        const Padding(
-                                          padding: EdgeInsets.symmetric(horizontal: 8),
-                                          child: Text(
-                                            '♦',
-                                            style: TextStyle(
-                                              color: Color(0xFFFFD166),
-                                              fontSize: 11,
-                                              shadows: [
-                                                Shadow(color: Color(0x88FFD166), blurRadius: 6),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 48,
-                                          height: 1,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                ArenaColors.gold.withOpacity(0.65),
-                                                Colors.transparent,
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'CAPTURE THE MOST 10s · WIN THE TABLE',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.5,
-                                        color: Color(0xFFD6C8A1),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 16),
-
-                                    // 3D Luxury Royal Hero Emblem (Golden 10 & Royal Court)
-                                    _buildHeroEmblem(),
-                                    const SizedBox(height: 14),
-
-                                    // Card suits strip with dividers
-                                    _buildSuitStrip(),
-                                    const SizedBox(height: 24),
-
-                                    // Buttons — VIP Arena Plaque
-                                    AnimatedOpacity(
-                                      opacity: _buttonsVisible ? 1.0 : 0.0,
-                                      duration: const Duration(milliseconds: 700),
-                                      child: AnimatedSlide(
-                                        offset: _buttonsVisible ? Offset.zero : const Offset(0, 0.2),
-                                        duration: const Duration(milliseconds: 700),
-                                        curve: Curves.easeOutCubic,
-                                        child: RoyalPanel(
-                                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              // Live salon status pill
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: ArenaColors.emerald.withOpacity(0.15),
-                                                  borderRadius: BorderRadius.circular(16),
-                                                  border: Border.all(
-                                                    color: ArenaColors.emerald.withOpacity(0.35),
-                                                    width: 1,
-                                                  ),
-                                                ),
-                                                child: Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                      width: 6,
-                                                      height: 6,
-                                                      decoration: const BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                        color: Color(0xFF34D399),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: Color(0xFF34D399),
-                                                            blurRadius: 6,
-                                                            spreadRadius: 1,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    const Text(
-                                                      'ARENA SALON ACTIVE',
-                                                      style: TextStyle(
-                                                        fontSize: 10,
-                                                        fontWeight: FontWeight.w800,
-                                                        letterSpacing: 1.0,
-                                                        color: Color(0xFF6EE7B7),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(height: 12),
-                                              ShaderMask(
-                                                shaderCallback: (bounds) => const LinearGradient(
-                                                  begin: Alignment.topCenter,
-                                                  end: Alignment.bottomCenter,
-                                                  colors: [
-                                                    Color(0xFFFFF2C2),
-                                                    Color(0xFFFFD166),
-                                                    Color(0xFFFFC857),
-                                                    Color(0xFFD4A017),
-                                                  ],
-                                                ).createShader(bounds),
-                                                child: Text(
-                                                  hasCached ? 'WELCOME BACK' : 'ENTER THE ARENA',
-                                                  style: const TextStyle(
-                                                    fontSize: 22,
-                                                    fontWeight: FontWeight.w900,
-                                                    letterSpacing: 2.2,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              const Text(
-                                                'High-Stakes 2v2 Card Combat · 4 Players / Table',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.white60,
-                                                  fontWeight: FontWeight.w500,
-                                                  letterSpacing: 0.3,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 18),
-                                              _buildButtons(hasCached, app),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 24),
-
-                                    Text(
-                                      'v1.0  ·  Strategy • Teamwork • Tens',
-                                      style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.20), letterSpacing: 1.2),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    TextButton.icon(
-                                      onPressed: () => Navigator.pushNamed(context, '/tutorial'),
-                                      icon: const Icon(Icons.menu_book_rounded, size: 16, color: ArenaColors.gold),
-                                      label: const Text(
-                                        'How to Play',
-                                        style: TextStyle(
-                                          color: ArenaColors.goldSoft,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            Text(hasCached ? 'Welcome back.' : 'Take your seat.',
+              style: const TextStyle(fontFamily: 'ArenaDisplay', fontSize: 44, height: 1, color: ArenaColors.cream)),
+            const SizedBox(height: 12),
+            const Text('Find your partner. Capture the tens. Win the table.',
+              style: TextStyle(fontSize: 16, color: Color(0xFFC5CED8), height: 1.5)),
+            const SizedBox(height: 32),
+            _buildButtons(hasCached, app),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pushNamed(context, '/tutorial'),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Learn how to play'),
             ),
-
-            // Full-screen branded loading while signing in. Previously
-            // only the button itself showed a small spinner + "Connecting…"
-            // while the guest backend woke up (~25s), which looked stuck.
-            if (_loading)
-              Positioned.fill(
-                child: ArenaLoading(
-                  message: 'Connecting to the Arena…',
-                  subMessage: _showSlowHint
-                      ? 'Waking up the server — this can take about 30 seconds on the free tier. Please wait, no need to tap again.'
-                      : 'Signing you in…',
-                ),
-              ),
+            const SizedBox(height: 24),
+            const Text('Four players · Two teams · One table',
+              style: TextStyle(color: Color(0xFFB4BFCC), fontSize: 13)),
           ],
         ),
+      ),
+    );
+    Widget cover(bool wide) => ClipRRect(
+      borderRadius: BorderRadius.circular(wide ? 24 : 16),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const TournamentCover(),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0x00090E17), Color(0x22090E17), Color(0xEE090E17)]))),
+          Positioned(left: 24, right: 24, bottom: 22,
+            child: Text('Capture Tens\nArena', style: TextStyle(
+              fontFamily: 'ArenaDisplay', fontSize: wide ? 64 : 38, height: .85,
+              color: ArenaColors.cream))),
+        ],
+      ),
+    );
+    return Scaffold(
+      body: Stack(
+        children: [
+          const Positioned.fill(child: ColoredBox(color: ArenaColors.ink)),
+          SafeArea(
+            child: LayoutBuilder(builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 780;
+              final content = Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1280),
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(wide ? 28 : 14),
+                    child: wide
+                      ? Row(children: [
+                          Expanded(flex: 6, child: SizedBox(height: (constraints.maxHeight - 56).clamp(440.0, 780.0).toDouble(), child: cover(true))),
+                          Expanded(flex: 5, child: Center(child: form)),
+                        ])
+                      : Column(children: [
+                          SizedBox(height: 250, width: double.infinity, child: cover(false)),
+                          const SizedBox(height: 12),
+                          form,
+                        ]),
+                  ),
+                ),
+              );
+              return reduced ? content : FadeTransition(opacity: _fadeCtrl, child: content);
+            }),
+          ),
+          if (_loading) Positioned.fill(child: ArenaLoading(
+            message: 'Connecting to the Arena…',
+            subMessage: _showSlowHint
+              ? 'The server is waking up. Please wait; no need to tap again.'
+              : 'Signing you in…',
+          )),
+        ],
       ),
     );
   }
@@ -528,7 +328,7 @@ class _LoginScreenState extends State<LoginScreen>
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: Color.lerp(
-                  const Color(0xFFD4A017),
+                  const Color(0xFFB38D59),
                   const Color(0xFFFFE9A8),
                   p,
                 )!.withOpacity(0.85),
@@ -536,12 +336,12 @@ class _LoginScreenState extends State<LoginScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD166).withOpacity(0.32 + 0.18 * p),
+                  color: const Color(0xFFF4D9A7).withOpacity(0.32 + 0.18 * p),
                   blurRadius: 30 + 16 * p,
                   spreadRadius: 2 + 3 * p,
                 ),
                 const BoxShadow(
-                  color: Color(0xFF0F3827),
+                  color: Color(0xFF203E4C),
                   blurRadius: 40,
                   spreadRadius: 8,
                 ),
@@ -769,20 +569,10 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         ),
         const SizedBox(height: 12),
-        Row(children: [
-          Expanded(
-            child: RoyalGoldButton(
-              label: 'New Guest',
-              icon: Icons.person_add_rounded,
-              loading: false,
-              onTap: _loginAsGuest,
-              primary: false,
-              height: 48,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: _buildGoogleButton(app, compact: true)),
-        ]),
+        RoyalGoldButton(label: 'New Guest', icon: Icons.person_add_rounded,
+          loading: false, onTap: _loginAsGuest, primary: false, height: 48),
+        const SizedBox(height: 10),
+        _buildGoogleButton(app),
         const SizedBox(height: 8),
         _buildSwitchGoogleAccountButton(),
       ]);

@@ -102,7 +102,7 @@ class _LobbyScreenState extends State<LobbyScreen>
         backgroundColor: ArenaColors.panel,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: const Color(0xFFFFC857).withOpacity(0.4)),
+          side: BorderSide(color: const Color(0xFFEBC78B).withOpacity(0.4)),
         ),
         title: const Text(
           'New to Capture Tens?',
@@ -150,7 +150,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     if (!app.isLoggedIn) {
       if (app.isAuthChecking) {
         return const Scaffold(
-          backgroundColor: Color(0xFF070B13),
+          backgroundColor: Color(0xFF090E17),
           body: ArenaLoading(message: 'Loading the Arena…'),
         );
       }
@@ -160,7 +160,7 @@ class _LobbyScreenState extends State<LobbyScreen>
         }
       });
       return const Scaffold(
-        backgroundColor: Color(0xFF070B13),
+        backgroundColor: Color(0xFF090E17),
         body: ArenaLoading(message: 'Loading the Arena…'),
       );
     }
@@ -246,7 +246,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                   ).animate(_entryAnim),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final isWide = constraints.maxWidth >= 900;
+                      final isWide = constraints.maxWidth >= 1000;
                       // Round 10: at 506px height the wide layout's
                       // How to Play / Tutorial buttons sat ~48px below
                       // the fold. Compact mode trims paddings/gaps and
@@ -256,7 +256,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                           MediaQuery.sizeOf(context).height < 560;
                       return SingleChildScrollView(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 24, vertical: isShort ? 10 : 16),
+                            horizontal: constraints.maxWidth < 500 ? 12 : 24, vertical: isShort ? 10 : 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -338,89 +338,79 @@ class _LobbyScreenState extends State<LobbyScreen>
   // rank card on the left + stacked mode rows in the middle) is gone.
   Widget _buildWideLayout(BuildContext context, AppState app,
       {bool compact = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1440),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Left: small career plaque (top-left) + party.
-            SizedBox(
-              width: 264,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _CareerPlaque(
-                    username: app.username,
-                    rankInfo: app.rankInfo,
-                    onViewTiers: () => _showTiersSheet(context),
-                    onViewReplays: () => Navigator.pushNamed(context, '/replay'),
-                  ),
-                  if (app.party != null) ...[
-                    const SizedBox(height: 12),
-                    _PartyBanner(
-                      party: app.party!,
-                      currentUserId: app.userId,
-                      onPlayRanked: app.queueRanked,
-                      onLeave: app.leaveParty,
-                    ),
-                  ],
-                ],
+            Expanded(flex: 7, child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _tournamentHero(context, app, compact: compact),
+                const SizedBox(height: 18),
+                const Text('Choose your match', style: TextStyle(fontFamily: 'ArenaDisplay', fontSize: 32)),
+                const SizedBox(height: 12),
+                _buildGamePortals(context, app),
+              ],
+            )),
+            const SizedBox(width: 24),
+            Expanded(flex: 3, child: Column(children: [
+              _CareerPlaque(
+                username: app.username, rankInfo: app.rankInfo,
+                onViewTiers: () => _showTiersSheet(context),
+                onViewReplays: () => Navigator.pushNamed(context, '/replay'),
               ),
-            ),
-            const SizedBox(width: 16),
-            // Centre: the oval table with the mode chips on its rim.
-            Expanded(child: _LobbyTable(context: context, app: app, compact: compact, showRoomPanel: _showRoomPanel, onToggleRoomPanel: () => setState(() => _showRoomPanel = !_showRoomPanel), roomController: _roomCodeController)),
-            const SizedBox(width: 16),
-            // Right: slim Friends strip.
-            SizedBox(
-              width: 272,
-              child: _FriendsPanel(
-                app: app,
+              if (app.party != null) ...[
+                const SizedBox(height: 16),
+                _PartyBanner(party: app.party!, currentUserId: app.userId,
+                  onPlayRanked: app.queueRanked, onLeave: app.leaveParty),
+              ],
+              const SizedBox(height: 16),
+              _FriendsPanel(app: app,
                 onAdd: () => _showFriendsSheet(context),
-                onRemove: (friendId, username) => _confirmRemoveFriend(context, app, friendId, username),
-                onRemovePick: () => _showRemoveFriendPicker(context, app),
-              ),
-            ),
+                onRemove: (id, name) => _confirmRemoveFriend(context, app, id, name),
+                onRemovePick: () => _showRemoveFriendPicker(context, app)),
+            ])),
           ],
         ),
-        SizedBox(height: compact ? 8 : 14),
-        // How to Play / Tutorial — under the table, centred.
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 220,
-              child: OutlinedButton.icon(
-                onPressed: () => _showRulesSheet(context),
-                icon: const Icon(Icons.menu_book_rounded, color: Color(0xFFFFC857), size: 20),
-                label: const Text('How to Play'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFFFC857), width: 1.2),
-                  padding: EdgeInsets.symmetric(vertical: compact ? 8 : 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
+      ),
+    );
+  }
+
+  Widget _tournamentHero(BuildContext context, AppState app, {bool compact = false}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: compact ? 190 : 250,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/images/tournament_cover.jpg', fit: BoxFit.cover,
+            alignment: const Alignment(.65, -.3)),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            colors: [Color(0xFF090E17), Color(0xD9090E17), Color(0x33090E17)],
+            stops: [0, .46, 1]))),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('The table is yours.', style: TextStyle(
+                  fontFamily: 'ArenaDisplay', fontSize: compact ? 38 : 46,
+                  height: .95, color: ArenaColors.cream)),
+                const SizedBox(height: 12),
+                const Text('Capture the most tens with your team.',
+                  style: TextStyle(color: Color(0xFFD0D8E2), fontSize: 14)),
+                const SizedBox(height: 16),
+                FilledButton.icon(onPressed: app.lobbyStatus == LobbyStatus.idle ? () {
+                  app.queueRanked();
+                  Navigator.pushNamed(context, '/matchmaking');
+                } : null, icon: const Icon(Icons.arrow_forward), label: const Text('Play ranked')),
+              ],
             ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 220,
-              child: OutlinedButton.icon(
-                onPressed: () => Navigator.pushNamed(context, '/tutorial'),
-                icon: const Icon(Icons.school_rounded, color: Color(0xFFFFC857), size: 20),
-                label: const Text('Interactive Tutorial'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withOpacity(0.2)),
-                  padding: EdgeInsets.symmetric(vertical: compact ? 8 : 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        ]),
+      ),
     );
   }
 
@@ -467,7 +457,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFFB07A45), Color(0xFF7A4E24), Color(0xFF4A2C14)],
+                          colors: [Color(0xFFA17C54), Color(0xFF665344), Color(0xFF393032)],
                         ),
                         boxShadow: [
                           BoxShadow(color: Colors.black.withOpacity(0.55), blurRadius: 28, offset: const Offset(0, 10)),
@@ -478,7 +468,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                         padding: const EdgeInsets.all(3),
                         decoration: const BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.elliptical(999, 999)),
-                          border: Border.fromBorderSide(BorderSide(color: Color(0xFFFFC857), width: 2)),
+                          border: Border.fromBorderSide(BorderSide(color: Color(0xFFEBC78B), width: 2)),
                         ),
                         child: Container(
                           decoration: const BoxDecoration(
@@ -486,7 +476,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                             gradient: RadialGradient(
                               center: Alignment(0, -0.25),
                               radius: 1.1,
-                              colors: [Color(0xFF1B7A4D), Color(0xFF0E5C38), Color(0xFF0B3D2E)],
+                              colors: [Color(0xFF286B64), Color(0xFF194C51), Color(0xFF183F46)],
                             ),
                           ),
                           child: Center(
@@ -550,7 +540,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                       label: 'Ranked',
                       sublabel: '2v2 · +25 MMR',
                       icon: Icons.military_tech_rounded,
-                      color: const Color(0xFFFFC857),
+                      color: const Color(0xFFEBC78B),
                       diameter: chipD,
                       onTap: () {
                         app.queueRanked();
@@ -566,7 +556,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                       label: 'Bot Practice',
                       sublabel: 'Solo · Risk free',
                       icon: Icons.smart_toy_rounded,
-                      color: const Color(0xFF3FA97C),
+                      color: const Color(0xFF70C5B2),
                       diameter: chipD,
                       onTap: () {
                         app.startOffline('hard');
@@ -582,7 +572,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                       label: 'Private Room',
                       sublabel: 'Custom code',
                       icon: Icons.group_add_rounded,
-                      color: const Color(0xFFD4A017),
+                      color: const Color(0xFFB38D59),
                       diameter: chipD,
                       onTap: onToggleRoomPanel,
                     ),
@@ -644,9 +634,9 @@ class _LobbyScreenState extends State<LobbyScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5EFE0).withOpacity(0.97),
+        color: const Color(0xFFF2EDE3).withOpacity(0.97),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFFC857).withOpacity(0.6), width: 1.5),
+        border: Border.all(color: const Color(0xFFEBC78B).withOpacity(0.6), width: 1.5),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 18, offset: const Offset(0, 6)),
         ],
@@ -733,11 +723,11 @@ class _LobbyScreenState extends State<LobbyScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _StatCell(label: 'WINS', value: '${rank.wins}', color: const Color(0xFF3FA97C)),
+                _StatCell(label: 'WINS', value: '${rank.wins}', color: const Color(0xFF70C5B2)),
                 Container(width: 1, height: 24, color: const Color(0xFF1B2A22).withOpacity(0.12)),
                 _StatCell(label: 'LOSSES', value: '${rank.losses}', color: Colors.redAccent),
                 Container(width: 1, height: 24, color: const Color(0xFF1B2A22).withOpacity(0.12)),
-                _StatCell(label: 'WIN RATE', value: rank.winRate, color: const Color(0xFFFFC857)),
+                _StatCell(label: 'WIN RATE', value: rank.winRate, color: const Color(0xFFEBC78B)),
               ],
             ),
           ),
@@ -783,13 +773,11 @@ class _LobbyScreenState extends State<LobbyScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _RankShowcaseCard(
-          username: app.username,
-          rankInfo: app.rankInfo,
-          floatAnim: _floatAnim,
+        _tournamentHero(context, app, compact: true),
+        const SizedBox(height: 18),
+        _CareerPlaque(username: app.username, rankInfo: app.rankInfo,
           onViewTiers: () => _showTiersSheet(context),
-          onViewReplays: () => Navigator.pushNamed(context, '/replay'),
-        ),
+          onViewReplays: () => Navigator.pushNamed(context, '/replay')),
         if (app.party != null) ...[
           const SizedBox(height: 16),
           _PartyBanner(
@@ -883,7 +871,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF0F2018),
+        backgroundColor: const Color(0xFF172333),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: ArenaColors.gold.withOpacity(0.35)),
@@ -925,11 +913,11 @@ class _LobbyScreenState extends State<LobbyScreen>
           width: 4,
           height: 22,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFC857),
+            color: const Color(0xFFEBC78B),
             borderRadius: BorderRadius.circular(2),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFFC857).withOpacity(0.6),
+                color: const Color(0xFFEBC78B).withOpacity(0.6),
                 blurRadius: 10,
               ),
             ],
@@ -967,7 +955,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     List<Widget> portals({required bool vertical}) => [
           _GamePortalCard(
             vertical: vertical,
-            themeColor: const Color(0xFFFFC857),
+            themeColor: const Color(0xFFEBC78B),
             badgeTag: 'COMPETITIVE 2v2',
             title: 'Ranked Match',
             subtitle: 'Climb competitive tiers and earn seasonal MMR points',
@@ -981,7 +969,7 @@ class _LobbyScreenState extends State<LobbyScreen>
           ),
           _GamePortalCard(
             vertical: vertical,
-            themeColor: const Color(0xFF3FA97C),
+            themeColor: const Color(0xFF70C5B2),
             badgeTag: 'SOLO PRACTICE',
             title: 'Bot Practice',
             subtitle: 'Hone your strategy against advanced neural AI bots',
@@ -995,7 +983,7 @@ class _LobbyScreenState extends State<LobbyScreen>
           ),
           _GamePortalCard(
             vertical: vertical,
-            themeColor: const Color(0xFFD4A017),
+            themeColor: const Color(0xFFB38D59),
             badgeTag: 'CUSTOM ROOM',
             title: 'Private Room',
             subtitle: 'Create a private salon with custom codes for friends or bots',
@@ -1051,11 +1039,11 @@ class _LobbyScreenState extends State<LobbyScreen>
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () => _showRulesSheet(context),
-                icon: const Icon(Icons.menu_book_rounded, color: Color(0xFFFFC857), size: 20),
+                icon: const Icon(Icons.menu_book_rounded, color: Color(0xFFEBC78B), size: 20),
                 label: const Text('How to Play'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFFFC857), width: 1.2),
+                  side: const BorderSide(color: Color(0xFFEBC78B), width: 1.2),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
@@ -1065,7 +1053,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () => Navigator.pushNamed(context, '/tutorial'),
-                icon: const Icon(Icons.school_rounded, color: Color(0xFFFFC857), size: 20),
+                icon: const Icon(Icons.school_rounded, color: Color(0xFFEBC78B), size: 20),
                 label: const Text('Interactive Tutorial'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
@@ -1219,7 +1207,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ArenaColors.gold,
-                        foregroundColor: const Color(0xFF070B13),
+                        foregroundColor: const Color(0xFF090E17),
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         elevation: 4,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1341,7 +1329,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ArenaColors.gold,
-                        foregroundColor: const Color(0xFF070B13),
+                        foregroundColor: const Color(0xFF090E17),
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         elevation: 4,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1475,7 +1463,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                                             ? ArenaColors.gold
                                             : Colors.white.withOpacity(0.1),
                                         foregroundColor: online
-                                            ? const Color(0xFF070B13)
+                                            ? const Color(0xFF090E17)
                                             : Colors.white38,
                                         elevation: 0,
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1608,9 +1596,9 @@ class _LobbyTopBar extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFC857).withOpacity(0.12),
+                  color: const Color(0xFFEBC78B).withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFFFC857).withOpacity(0.3)),
+                  border: Border.all(color: const Color(0xFFEBC78B).withOpacity(0.3)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1619,7 +1607,7 @@ class _LobbyTopBar extends StatelessWidget {
                       width: 7,
                       height: 7,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFFFC857),
+                        color: Color(0xFFEBC78B),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -1629,7 +1617,7 @@ class _LobbyTopBar extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFFFFC857),
+                        color: Color(0xFFEBC78B),
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -1654,19 +1642,19 @@ class _LobbyTopBar extends StatelessWidget {
                 _TopIconButton(
                   tooltip: 'Game Rules',
                   icon: Icons.menu_book_rounded,
-                  iconColor: const Color(0xFFFFC857),
+                  iconColor: const Color(0xFFEBC78B),
                   onTap: onRules,
                 ),
                 _TopIconButton(
                   tooltip: 'Interactive Tutorial',
                   icon: Icons.school_rounded,
-                  iconColor: const Color(0xFFFFC857),
+                  iconColor: const Color(0xFFEBC78B),
                   onTap: onTutorial,
                 ),
                 _TopIconButton(
                   tooltip: 'Achievements',
                   icon: Icons.emoji_events_rounded,
-                  iconColor: const Color(0xFFFFC857),
+                  iconColor: const Color(0xFFEBC78B),
                   onTap: onAchievements,
                 ),
               ] else ...[
@@ -1687,7 +1675,7 @@ class _LobbyTopBar extends StatelessWidget {
                     const PopupMenuItem(
                       value: 'rules',
                       child: Row(children: [
-                        Icon(Icons.menu_book_rounded, color: Color(0xFFFFC857), size: 18),
+                        Icon(Icons.menu_book_rounded, color: Color(0xFFEBC78B), size: 18),
                         SizedBox(width: 10),
                         Text('Rules', style: TextStyle(color: Colors.white, fontSize: 13)),
                       ]),
@@ -1695,7 +1683,7 @@ class _LobbyTopBar extends StatelessWidget {
                     const PopupMenuItem(
                       value: 'tutorial',
                       child: Row(children: [
-                        Icon(Icons.school_rounded, color: Color(0xFFFFC857), size: 18),
+                        Icon(Icons.school_rounded, color: Color(0xFFEBC78B), size: 18),
                         SizedBox(width: 10),
                         Text('Tutorial', style: TextStyle(color: Colors.white, fontSize: 13)),
                       ]),
@@ -1703,7 +1691,7 @@ class _LobbyTopBar extends StatelessWidget {
                     const PopupMenuItem(
                       value: 'achievements',
                       child: Row(children: [
-                        Icon(Icons.emoji_events_rounded, color: Color(0xFFFFC857), size: 18),
+                        Icon(Icons.emoji_events_rounded, color: Color(0xFFEBC78B), size: 18),
                         SizedBox(width: 10),
                         Text('Achievements', style: TextStyle(color: Colors.white, fontSize: 13)),
                       ]),
@@ -1719,7 +1707,7 @@ class _LobbyTopBar extends StatelessWidget {
                   _TopIconButton(
                     tooltip: 'Friends',
                     icon: Icons.people_alt_rounded,
-                    iconColor: const Color(0xFFFFC857),
+                    iconColor: const Color(0xFFEBC78B),
                     onTap: onFriends,
                   ),
                   if (app.incomingRequestCount > 0)
@@ -1768,8 +1756,8 @@ class _LobbyTopBar extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 12,
-                        backgroundColor: const Color(0xFFFFC857).withOpacity(0.2),
-                        child: const Icon(Icons.person, size: 14, color: Color(0xFFFFC857)),
+                        backgroundColor: const Color(0xFFEBC78B).withOpacity(0.2),
+                        child: const Icon(Icons.person, size: 14, color: Color(0xFFEBC78B)),
                       ),
                       if (!isCompact) ...[
                         const SizedBox(width: 8),
@@ -1853,8 +1841,8 @@ class _RankShowcaseCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       // Cream casino plaque (gold-trimmed cream card), not the old
       // dark-navy panel.
-      backgroundColor: const Color(0xFFF5EFE0).withOpacity(0.97),
-      border: Border.all(color: const Color(0xFFFFC857).withOpacity(0.6), width: 1.5),
+      backgroundColor: const Color(0xFFF2EDE3).withOpacity(0.97),
+      border: Border.all(color: const Color(0xFFEBC78B).withOpacity(0.6), width: 1.5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1985,11 +1973,11 @@ class _RankShowcaseCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _StatCell(label: 'WINS', value: '${rank.wins}', color: const Color(0xFF3FA97C)),
+                _StatCell(label: 'WINS', value: '${rank.wins}', color: const Color(0xFF70C5B2)),
                 Container(width: 1, height: 26, color: const Color(0xFF1B2A22).withOpacity(0.12)),
                 _StatCell(label: 'LOSSES', value: '${rank.losses}', color: Colors.redAccent),
                 Container(width: 1, height: 26, color: const Color(0xFF1B2A22).withOpacity(0.12)),
-                _StatCell(label: 'WIN RATE', value: rank.winRate, color: const Color(0xFFFFC857)),
+                _StatCell(label: 'WIN RATE', value: rank.winRate, color: const Color(0xFFEBC78B)),
               ],
             ),
           ),
@@ -2105,331 +2093,64 @@ class _GamePortalCardState extends State<_GamePortalCard> {
 
   @override
   Widget build(BuildContext context) {
+    final image = widget.icon == Icons.military_tech_rounded
+        ? 'mode_ranked.jpg' : widget.icon == Icons.smart_toy_rounded
+        ? 'mode_practice.jpg' : 'mode_private.jpg';
+    final reduced = MediaQuery.disableAnimationsOf(context);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) {
-        setState(() => _isHovered = true);
-        AudioService.instance.playCardClick();
-      },
+      onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: () {
-          AudioService.instance.playButtonTap();
-          AudioService.instance.hapticSelection();
-          widget.onTap();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          transform: _isHovered
-              ? (Matrix4.identity()
-                ..setEntry(3, 2, 0.001)
-                ..translate(0.0, -6.0, 0.0))
-              : Matrix4.identity(),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                widget.themeColor.withOpacity(_isHovered ? 0.20 : 0.10),
-                ArenaColors.panel.withOpacity(0.9),
-              ],
-            ),
-            border: Border.all(
-              color: widget.themeColor.withOpacity(_isHovered ? 0.70 : 0.25),
-              width: _isHovered ? 1.5 : 1.0,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: widget.themeColor.withOpacity(_isHovered ? 0.25 : 0.05),
-                blurRadius: _isHovered ? 28 : 12,
-                spreadRadius: _isHovered ? 3 : 0,
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isMobile = constraints.maxWidth < 480;
-
-                Widget ctaButton({bool fullWidth = false}) {
-                  return Container(
-                    width: fullWidth ? double.infinity : null,
-                    alignment: fullWidth ? Alignment.center : null,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                    decoration: BoxDecoration(
-                      color: widget.themeColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: widget.themeColor.withOpacity(0.6)),
-                      boxShadow: _isHovered
-                          ? [
-                              BoxShadow(
-                                color: widget.themeColor.withOpacity(0.4),
-                                blurRadius: 16,
-                                spreadRadius: 1,
-                              ),
-                            ]
-                          : [],
-                    ),
-                    child: Row(
-                      mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
-                      mainAxisAlignment: fullWidth ? MainAxisAlignment.center : MainAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.ctaText,
-                          style: TextStyle(
-                            color: const Color(0xFF070B13),
-                            fontWeight: FontWeight.w900,
-                            fontSize: 13,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: const Color(0xFF070B13),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                // Tall card: crest on top, gold button pinned to the
-                // bottom — the wide-screen row from the reference mockup.
-                if (widget.vertical) {
-                  return Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: widget.themeColor.withOpacity(0.14),
-                            border: Border.all(
-                              color: widget.themeColor.withOpacity(0.5),
-                              width: 1.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: widget.themeColor.withOpacity(0.3),
-                                blurRadius: 16,
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            widget.icon,
-                            color: widget.themeColor,
-                            size: 32,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: widget.themeColor.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            widget.badgeTag,
-                            style: TextStyle(
-                              color: widget.themeColor,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          widget.title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.subtitle,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withOpacity(0.55),
-                            height: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: widget.perks.map((p) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.06),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                p,
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.75),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const Spacer(),
-                        ctaButton(fullWidth: true),
-                      ],
-                    ),
-                  );
-                }
-
-                return Padding(
-                  padding: EdgeInsets.all(isMobile ? 14 : 20),
-                  child: Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Left: Glowing Portal Crest
-                          Container(
-                            width: isMobile ? 48 : 64,
-                            height: isMobile ? 48 : 64,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: widget.themeColor.withOpacity(0.14),
-                              border: Border.all(
-                                color: widget.themeColor.withOpacity(0.5),
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: widget.themeColor.withOpacity(0.3),
-                                  blurRadius: 16,
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              widget.icon,
-                              color: widget.themeColor,
-                              size: isMobile ? 24 : 32,
-                            ),
-                          ),
-                          SizedBox(width: isMobile ? 12 : 20),
-
-                          // Middle: Mode Information & Perks
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Badge Tag
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: widget.themeColor.withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    widget.badgeTag,
-                                    style: TextStyle(
-                                      color: widget.themeColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.5,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-
-                                // Title
-                                Text(
-                                  widget.title,
-                                  style: TextStyle(
-                                    fontSize: isMobile ? 18 : 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-
-                                // Subtitle
-                                Text(
-                                  widget.subtitle,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.white.withOpacity(0.55),
-                                    height: 1.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-
-                                // Perks Row
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  children: widget.perks.map((p) {
-                                    return Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.06),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        p,
-                                        style: TextStyle(
-                                          color: Colors.white.withOpacity(0.75),
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          if (!isMobile) ...[
-                            const SizedBox(width: 16),
-                            ctaButton(fullWidth: false),
-                          ],
-                        ],
-                      ),
-                      if (isMobile) ...[
-                        const SizedBox(height: 14),
-                        ctaButton(fullWidth: true),
-                      ],
-                    ],
-                  ),
-                );
-              },
-            ),
-            ),
+      child: AnimatedContainer(
+        duration: reduced ? Duration.zero : const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: ArenaColors.panelLight,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _isHovered ? widget.themeColor : Colors.white12),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.onTap,
+            child: LayoutBuilder(builder: (context, constraints) {
+              final horizontal = constraints.maxWidth >= 370 && !widget.vertical;
+              final art = ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset('assets/images/$image', fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Icon(widget.icon, color: widget.themeColor)),
+              );
+              final details = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.title, style: const TextStyle(fontFamily: 'ArenaDisplay', fontSize: 28, height: 1)),
+                  const SizedBox(height: 7),
+                  Text(widget.subtitle, style: const TextStyle(color: Color(0xFFCED7E1), fontSize: 13)),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: Text(widget.ctaText, style: TextStyle(color: widget.themeColor, fontSize: 12, fontWeight: FontWeight.w700))),
+                    Icon(Icons.arrow_forward_rounded, color: widget.themeColor, size: 19),
+                  ]),
+                ],
+              );
+              return Padding(
+                padding: const EdgeInsets.all(14),
+                child: horizontal
+                  ? Row(children: [SizedBox(width: 132, height: 106, child: art), const SizedBox(width: 18), Expanded(child: details)])
+                  : Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                      SizedBox(height: widget.vertical ? 130 : 100, child: art),
+                      const SizedBox(height: 14), details,
+                    ]),
+              );
+            }),
           ),
         ),
       ),
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Queue & Room Status Banners
-// ═══════════════════════════════════════════════════════════════════════════════
 
 class _QueueBanner extends StatelessWidget {
   const _QueueBanner({required this.onCancel, this.isParty = false});
@@ -2440,7 +2161,7 @@ class _QueueBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassPanel(
       backgroundColor: const Color(0xFF0A2B1D).withOpacity(0.6),
-      border: Border.all(color: const Color(0xFF3FA97C).withOpacity(0.5)),
+      border: Border.all(color: const Color(0xFF70C5B2).withOpacity(0.5)),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Row(
         children: [
@@ -2449,7 +2170,7 @@ class _QueueBanner extends StatelessWidget {
             height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: Color(0xFF3FA97C),
+              color: Color(0xFF70C5B2),
             ),
           ),
           const SizedBox(width: 14),
@@ -2463,7 +2184,7 @@ class _QueueBanner extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.5,
-                    color: Color(0xFFFFC857),
+                    color: Color(0xFFEBC78B),
                   ),
                 ),
                 Text(
@@ -2527,7 +2248,7 @@ class _RoomBanner extends StatelessWidget {
     return GlassPanel(
       padding: EdgeInsets.all(isMobile ? 14 : 18),
       backgroundColor: const Color(0xFF2A2113).withOpacity(0.75),
-      border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.55), width: 1.5),
+      border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.55), width: 1.5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -2540,7 +2261,7 @@ class _RoomBanner extends StatelessWidget {
                   'assets/images/vip_invite_seal.png',
                   width: 32,
                   height: 32,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.meeting_room_rounded, color: Color(0xFFFFC857), size: 26),
+                  errorBuilder: (_, __, ___) => const Icon(Icons.meeting_room_rounded, color: Color(0xFFEBC78B), size: 26),
                 ),
               ),
               const SizedBox(width: 10),
@@ -2565,7 +2286,7 @@ class _RoomBanner extends StatelessWidget {
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 4,
-                            color: Color(0xFFFFC857),
+                            color: Color(0xFFEBC78B),
                           ),
                         ),
                         IconButton(
@@ -2654,7 +2375,7 @@ class _RoomBanner extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: playerIsMe || isTeammate ? const Color(0xFF070B13) : Colors.white,
+                                color: playerIsMe || isTeammate ? const Color(0xFF090E17) : Colors.white,
                               ),
                             ),
                           ),
@@ -2742,8 +2463,8 @@ class _RoomBanner extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFC857),
-                    foregroundColor: const Color(0xFF070B13),
+                    backgroundColor: const Color(0xFFEBC78B),
+                    foregroundColor: const Color(0xFF090E17),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -2757,8 +2478,8 @@ class _RoomBanner extends StatelessWidget {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1E2738),
-                    foregroundColor: const Color(0xFFFFC857),
-                    side: const BorderSide(color: Color(0xFFFFC857), width: 1.2),
+                    foregroundColor: const Color(0xFFEBC78B),
+                    side: const BorderSide(color: Color(0xFFEBC78B), width: 1.2),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -2796,7 +2517,7 @@ class _PrivateRoomPanel extends StatelessWidget {
 
     return GlassPanel(
       backgroundColor: const Color(0xFF161F33).withOpacity(0.75),
-      border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.3)),
+      border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.3)),
       padding: EdgeInsets.all(isMobile ? 14 : 20),
       child: isMobile
           ? Column(
@@ -2804,8 +2525,8 @@ class _PrivateRoomPanel extends StatelessWidget {
               children: [
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFC857),
-                    foregroundColor: const Color(0xFF070B13),
+                    backgroundColor: const Color(0xFFEBC78B),
+                    foregroundColor: const Color(0xFF090E17),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2864,8 +2585,8 @@ class _PrivateRoomPanel extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFFC857),
-                      foregroundColor: const Color(0xFF070B13),
+                      backgroundColor: const Color(0xFFEBC78B),
+                      foregroundColor: const Color(0xFF090E17),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -2938,21 +2659,21 @@ class _PartyBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassPanel(
       padding: const EdgeInsets.all(14),
-      backgroundColor: const Color(0xFFFFC857).withOpacity(0.12),
-      border: Border.all(color: const Color(0xFFFFC857).withOpacity(0.4)),
+      backgroundColor: const Color(0xFFEBC78B).withOpacity(0.12),
+      border: Border.all(color: const Color(0xFFEBC78B).withOpacity(0.4)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.group, color: Color(0xFFFFC857), size: 18),
+              const Icon(Icons.group, color: Color(0xFFEBC78B), size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Your Party (${party.length}/2)',
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFFFFC857),
+                    color: Color(0xFFEBC78B),
                   ),
                 ),
               ),
@@ -3014,7 +2735,7 @@ class _PartyBanner extends StatelessWidget {
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ArenaColors.gold,
-                foregroundColor: const Color(0xFF070B13),
+                foregroundColor: const Color(0xFF090E17),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
@@ -3088,7 +2809,7 @@ class _RulesSheet extends StatelessWidget {
               const SizedBox(height: 20),
               const Row(
                 children: [
-                  Icon(Icons.menu_book_rounded, color: Color(0xFFFFC857), size: 28),
+                  Icon(Icons.menu_book_rounded, color: Color(0xFFEBC78B), size: 28),
                   SizedBox(width: 10),
                   Text(
                     'How to Play',
@@ -3411,7 +3132,7 @@ class _FriendsSheetState extends State<_FriendsSheet> {
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFFC857),
+                backgroundColor: const Color(0xFFEBC78B),
                 foregroundColor: const Color(0xFF1B2A22),
               ),
               child: const Text('Send request'),
@@ -3460,7 +3181,7 @@ class _FriendsSheetState extends State<_FriendsSheet> {
                 ),
                 trailing: TextButton(
                   onPressed: () => Navigator.pop(dialogContext, user),
-                  child: const Text('Send', style: TextStyle(color: Color(0xFFFFC857))),
+                  child: const Text('Send', style: TextStyle(color: Color(0xFFEBC78B))),
                 ),
               );
             },
@@ -3494,10 +3215,10 @@ class _FriendsSheetState extends State<_FriendsSheet> {
     return Stack(
       children: [
         CircleAvatar(
-          backgroundColor: const Color(0xFFFFC857).withOpacity(0.15),
+          backgroundColor: const Color(0xFFEBC78B).withOpacity(0.15),
           child: Text(
             username.trim().isEmpty ? "?" : username.trim()[0].toUpperCase(),
-            style: const TextStyle(color: Color(0xFFFFC857), fontWeight: FontWeight.w800),
+            style: const TextStyle(color: Color(0xFFEBC78B), fontWeight: FontWeight.w800),
           ),
         ),
         if (online)
@@ -3506,9 +3227,9 @@ class _FriendsSheetState extends State<_FriendsSheet> {
             child: Container(
               width: 11, height: 11,
               decoration: BoxDecoration(
-                color: const Color(0xFF3FA97C),
+                color: const Color(0xFF70C5B2),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF0F2018), width: 2),
+                border: Border.all(color: const Color(0xFF172333), width: 2),
               ),
             ),
           ),
@@ -3544,14 +3265,14 @@ class _FriendsSheetState extends State<_FriendsSheet> {
       action = IconButton(
         tooltip: "Invite to party",
         onPressed: busy ? null : () { app.inviteToParty(id); Navigator.pop(context); },
-        icon: const Icon(Icons.group_add_rounded, color: Color(0xFFD4A017)),
+        icon: const Icon(Icons.group_add_rounded, color: Color(0xFFB38D59)),
       );
     } else if (status == "pending" && !isRequester) {
       action = Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(
           tooltip: "Accept request",
           onPressed: busy || friendId.isEmpty ? null : () => _runAction("search:$id", () => app.acceptFriendRequest(friendId), "Friend request accepted"),
-          icon: const Icon(Icons.check_circle_outline, color: Color(0xFF3FA97C)),
+          icon: const Icon(Icons.check_circle_outline, color: Color(0xFF70C5B2)),
         ),
         IconButton(
           tooltip: "Decline request",
@@ -3574,8 +3295,8 @@ class _FriendsSheetState extends State<_FriendsSheet> {
       action = ElevatedButton(
         onPressed: busy ? null : () => _runAction("search:$id", () => app.sendFriendRequest(username, userId: id), "Friend request sent"),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFFFC857).withOpacity(0.15),
-          foregroundColor: const Color(0xFFFFC857),
+          backgroundColor: const Color(0xFFEBC78B).withOpacity(0.15),
+          foregroundColor: const Color(0xFFEBC78B),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
@@ -3613,7 +3334,7 @@ class _FriendsSheetState extends State<_FriendsSheet> {
         IconButton(
           tooltip: "Accept request",
           onPressed: busy ? null : () => _runAction("friend:$friendId", () => app.acceptFriendRequest(friendId), "Friend request accepted"),
-          icon: const Icon(Icons.check_circle_outline, color: Color(0xFF3FA97C)),
+          icon: const Icon(Icons.check_circle_outline, color: Color(0xFF70C5B2)),
         ),
         IconButton(
           tooltip: "Decline request",
@@ -3626,7 +3347,7 @@ class _FriendsSheetState extends State<_FriendsSheet> {
         IconButton(
           tooltip: "Invite to party",
           onPressed: id.isEmpty ? null : () { app.inviteToParty(id); Navigator.pop(context); },
-          icon: const Icon(Icons.group_add_rounded, color: Color(0xFFD4A017)),
+          icon: const Icon(Icons.group_add_rounded, color: Color(0xFFB38D59)),
         ),
         IconButton(
           tooltip: "Remove friend",

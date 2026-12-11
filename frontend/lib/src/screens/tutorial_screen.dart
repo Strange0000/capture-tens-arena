@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/arena_content_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TutorialScreen extends StatefulWidget {
@@ -25,7 +27,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       title: 'Capture the 10s',
       description: 'The team that captures the most 10-value cards over 13 tricks wins the match. There are four 10s in the deck — one per suit.',
       tip: 'Tiebreakers: most 10s, then most cards, then most aces',
-      color: Color(0xFFFFC857),
+      color: Color(0xFFEBC78B),
     ),
     _TutorialStep(
       emoji: '⚡',
@@ -53,7 +55,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       title: 'Protect Your 10s',
       description: 'You cannot discard an off-suit 10 unless you have 3 or fewer cards left in your hand.',
       tip: 'Hold your 10s as long as possible!',
-      color: Color(0xFFFFC857),
+      color: Color(0xFFEBC78B),
     ),
     _TutorialStep(
       emoji: '🚫',
@@ -96,7 +98,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
     final isLast = _currentPage == _steps.length - 1;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF070B13),
+      backgroundColor: const Color(0xFF090E17),
       body: Stack(
         children: [
           // Animated background gradient
@@ -108,13 +110,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 radius: 1.2,
                 colors: [
                   _steps[_currentPage].color.withOpacity(0.08),
-                  const Color(0xFF070B13),
+                  const Color(0xFF090E17),
                 ],
               ),
             ),
           ),
 
-          SafeArea(
+          ArenaContentArea(
+            maxWidth: 720,
             child: Column(
               children: [
                 // Skip button
@@ -244,7 +247,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                           onPressed: _next,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _steps[_currentPage].color,
-                            foregroundColor: const Color(0xFF070B13),
+                            foregroundColor: const Color(0xFF090E17),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             elevation: 0,
                           ),

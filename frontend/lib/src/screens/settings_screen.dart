@@ -61,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
           ],
         ),
-        backgroundColor: const Color(0xFF14291E),
+        backgroundColor: const Color(0xFF202F40),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 2),
@@ -91,7 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final safeShortId = userId.length > 16 ? '${userId.substring(0, 16)}…' : userId;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF060D0A),
+      backgroundColor: const Color(0xFF090E17),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -355,7 +355,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         _LuxuryToggleRow(
                           icon: Icons.lightbulb_outline_rounded,
-                          accentColor: const Color(0xFFFFD166),
+                          accentColor: const Color(0xFFF4D9A7),
                           title: 'Highlight Legal Moves',
                           subtitle: 'Display golden neon glow around playable cards following lead suit',
                           value: _highlightLegal,
@@ -474,7 +474,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             final confirmed = await showDialog<bool>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                backgroundColor: const Color(0xFF0F2018),
+                                backgroundColor: const Color(0xFF172333),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(24),
                                   side: BorderSide(color: Colors.redAccent.withOpacity(0.3)),
@@ -634,7 +634,7 @@ class _ProfileHeroCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             const Color(0xFF172844).withOpacity(0.9),
-            const Color(0xFF0F2018).withOpacity(0.9),
+            const Color(0xFF172333).withOpacity(0.9),
           ],
         ),
         border: Border.all(color: rankColor.withOpacity(0.3), width: 1.5),
@@ -1341,7 +1341,7 @@ class _ChangeUsernameDialogState extends State<_ChangeUsernameDialog> {
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: ArenaColors.gold,
-            foregroundColor: const Color(0xFF070B13),
+            foregroundColor: const Color(0xFF090E17),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           ),
@@ -1350,7 +1350,7 @@ class _ChangeUsernameDialogState extends State<_ChangeUsernameDialog> {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF070B13)),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF090E17)),
                 )
               : const Text('Save Changes', style: TextStyle(fontWeight: FontWeight.w800)),
         ),

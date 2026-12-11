@@ -45,7 +45,7 @@ class RankInfo {
     TierDef(name: "Platinum",     min: 400,  max: 599,  icon: "assets/images/rank_platinum.png",    color: Color(0xFF48E5C2)),
     TierDef(name: "Diamond",      min: 600,  max: 799,  icon: "assets/images/rank_diamond.png",     color: Color(0xFFB9F2FF)),
     TierDef(name: "Master",       min: 800,  max: 999,  icon: "assets/images/rank_master.png",      color: Color(0xFFFF6B6B)),
-    TierDef(name: "Grandmaster",  min: 1000, max: 9999, icon: "assets/images/rank_grandmaster.png", color: Color(0xFFFFC857)),
+    TierDef(name: "Grandmaster",  min: 1000, max: 9999, icon: "assets/images/rank_grandmaster.png", color: Color(0xFFEBC78B)),
   ];
 
   static const _divNames = {1: "I", 2: "II", 3: "III"};
