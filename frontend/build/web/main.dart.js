@@ -50994,11 +50994,10 @@ c.CO()}B.b.T(g.d)
 c=t.N
 b=t.z
 s=A.z(c,b)
-s.p(0,"transports",A.b(["websocket"],t.s))
-s.p(0,"extraHeaders",A.z(c,b))
+s.p(0,"transports",A.b(["polling","websocket"],t.s))
 s.p(0,"auth",A.a6(["token",c3],b,b))
 s.p(0,e,!0)
-s.E(0,"autoConnect")
+s.p(0,"autoConnect",!1)
 s.E(0,"reconnection")
 r=A.d6(a)
 q=r.gex()+"://"+r.gky(r)+":"+r.gqA(r)
