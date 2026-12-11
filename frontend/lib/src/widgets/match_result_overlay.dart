@@ -133,7 +133,7 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.black.withOpacity(0.92),
-                  const Color(0xFF070B13).withOpacity(0.97),
+                  const Color(0xFF090E17).withOpacity(0.97),
                 ],
               ),
             ),
@@ -147,7 +147,7 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
             builder: (context, _) => Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFC857).withOpacity(_flashCtrl.value * 0.15),
+                  color: const Color(0xFFEBC78B).withOpacity(_flashCtrl.value * 0.15),
                 ),
               ),
             ),
@@ -163,8 +163,8 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                 blastDirectionality: BlastDirectionality.explosive,
                 numberOfParticles: 35,
                 colors: const [
-                  Color(0xFFFFC857), Color(0xFF3FA97C), Colors.white,
-                  Color(0xFFD96A6A), Color(0xFFD4A017),
+                  Color(0xFFEBC78B), Color(0xFF70C5B2), Colors.white,
+                  Color(0xFFD96A6A), Color(0xFFB38D59),
                 ],
                 gravity: 0.18,
                 emissionFrequency: 0.06,
@@ -193,14 +193,14 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F2018),
+                  color: const Color(0xFF172333),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: _won ? const Color(0xFFFFC857).withOpacity(0.6) : Colors.white12,
+                    color: _won ? const Color(0xFFEBC78B).withOpacity(0.6) : Colors.white12,
                     width: _won ? 2 : 1,
                   ),
                   boxShadow: _won
-                      ? [BoxShadow(color: const Color(0xFFFFC857).withOpacity(0.25), blurRadius: 50, spreadRadius: 6)]
+                      ? [BoxShadow(color: const Color(0xFFEBC78B).withOpacity(0.25), blurRadius: 50, spreadRadius: 6)]
                       : [],
                 ),
                 child: Column(
@@ -221,7 +221,7 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                                   shape: BoxShape.circle,
                                   boxShadow: _won
                                       ? [BoxShadow(
-                                          color: const Color(0xFFFFC857).withOpacity(_glowAnim.value * 0.5),
+                                          color: const Color(0xFFEBC78B).withOpacity(_glowAnim.value * 0.5),
                                           blurRadius: 30 + _glowAnim.value * 20,
                                           spreadRadius: _glowAnim.value * 8,
                                         )]
@@ -230,7 +230,7 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                                 child: child,
                               ),
                               child: _won
-                                  ? const Icon(Icons.emoji_events_rounded, size: 56, color: Color(0xFFFFC857))
+                                  ? const Icon(Icons.emoji_events_rounded, size: 56, color: Color(0xFFEBC78B))
                                   : const Icon(Icons.sentiment_dissatisfied_rounded, size: 56, color: Colors.white38),
                             ),
                             const SizedBox(height: 12),
@@ -238,7 +238,7 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                               _won ? 'Victory!' : 'Defeated',
                               style: TextStyle(
                                 fontSize: 32, fontWeight: FontWeight.w900,
-                                color: _won ? const Color(0xFFFFC857) : Colors.white70,
+                                color: _won ? const Color(0xFFEBC78B) : Colors.white70,
                                 letterSpacing: 1,
                               ),
                             ),
@@ -256,7 +256,7 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                                     : 'Opponents (Team $winner) win',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: winner == widget.myTeam ? const Color(0xFF3FA97C) : Colors.white54,
+                                  color: winner == widget.myTeam ? const Color(0xFF70C5B2) : Colors.white54,
                                   fontWeight: FontWeight.w700,
                                 ),
                                 textAlign: TextAlign.center,
@@ -345,14 +345,14 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                                             CircleAvatar(
                                               radius: 12,
                                               backgroundColor: isTeammate
-                                                  ? const Color(0xFF3FA97C).withOpacity(0.2)
+                                                  ? const Color(0xFF70C5B2).withOpacity(0.2)
                                                   : Colors.white10,
                                               child: Text(
                                                 p.username.isEmpty ? '?' : p.username[0].toUpperCase(),
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.bold,
-                                                  color: isTeammate ? const Color(0xFF3FA97C) : Colors.white70,
+                                                  color: isTeammate ? const Color(0xFF70C5B2) : Colors.white70,
                                                 ),
                                               ),
                                             ),
@@ -376,15 +376,15 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFF3FA97C).withOpacity(0.15),
+                                                  color: const Color(0xFF70C5B2).withOpacity(0.15),
                                                   borderRadius: BorderRadius.circular(6),
                                                 ),
                                                 child: const Row(
                                                   mainAxisSize: MainAxisSize.min,
                                                   children: [
-                                                    Icon(Icons.check, size: 12, color: Color(0xFF3FA97C)),
+                                                    Icon(Icons.check, size: 12, color: Color(0xFF70C5B2)),
                                                     SizedBox(width: 4),
-                                                    Text('Friends', style: TextStyle(color: Color(0xFF3FA97C), fontSize: 11, fontWeight: FontWeight.bold)),
+                                                    Text('Friends', style: TextStyle(color: Color(0xFF70C5B2), fontSize: 11, fontWeight: FontWeight.bold)),
                                                   ],
                                                 ),
                                               )
@@ -400,8 +400,8 @@ class _MatchResultOverlayState extends State<MatchResultOverlay>
                                             else
                                               ElevatedButton.icon(
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: const Color(0xFFFFC857).withOpacity(0.15),
-                                                  foregroundColor: const Color(0xFFFFC857),
+                                                  backgroundColor: const Color(0xFFEBC78B).withOpacity(0.15),
+                                                  foregroundColor: const Color(0xFFEBC78B),
                                                   elevation: 0,
                                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                                   visualDensity: VisualDensity.compact,
@@ -493,7 +493,7 @@ class _RankChangeWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.04),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: gained ? const Color(0xFFFFC857).withOpacity(0.3) : Colors.redAccent.withOpacity(0.3)),
+        border: Border.all(color: gained ? const Color(0xFFEBC78B).withOpacity(0.3) : Colors.redAccent.withOpacity(0.3)),
       ),
       child: Column(
         children: [
@@ -505,7 +505,7 @@ class _RankChangeWidget extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(oldRank.displayName, style: TextStyle(color: oldRank.color, fontWeight: FontWeight.w700, fontSize: 13)),
                 const SizedBox(width: 8),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: gained ? const Color(0xFFFFC857) : Colors.redAccent),
+                Icon(Icons.arrow_forward_rounded, size: 16, color: gained ? const Color(0xFFEBC78B) : Colors.redAccent),
                 const SizedBox(width: 8),
                 Image.asset(newRank.icon, height: 24, width: 24),
                 const SizedBox(width: 4),
@@ -518,7 +518,7 @@ class _RankChangeWidget extends StatelessWidget {
             '${gained ? "+" : ""}$delta MMR',
             style: TextStyle(
               fontSize: 22, fontWeight: FontWeight.w900,
-              color: gained ? const Color(0xFFFFC857) : Colors.redAccent,
+              color: gained ? const Color(0xFFEBC78B) : Colors.redAccent,
             ),
           ),
         ],
@@ -539,7 +539,7 @@ class _ScoreCol extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: highlight ? const Color(0xFFFFC857) : Colors.white54)),
+          Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: highlight ? const Color(0xFFEBC78B) : Colors.white54)),
           const SizedBox(height: 10),
           _AnimRow(label: '10s', value: captures.tens, highlight: highlight && captures.tens > 0, progress: progress),
           _AnimRow(label: 'Cards', value: captures.cards, highlight: false, progress: progress),
@@ -566,7 +566,7 @@ class _AnimRow extends StatelessWidget {
         children: [
           Text(label, style: const TextStyle(color: Colors.white38, fontSize: 13)),
           Text('${(value * progress).round()}',
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: highlight ? const Color(0xFFFFC857) : Colors.white),
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: highlight ? const Color(0xFFEBC78B) : Colors.white),
           ),
         ],
       ),

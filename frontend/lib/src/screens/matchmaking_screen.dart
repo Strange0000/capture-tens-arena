@@ -68,7 +68,7 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
     if (!app.isLoggedIn) {
       if (app.isAuthChecking) {
         return const Scaffold(
-          backgroundColor: Color(0xFF070B13),
+          backgroundColor: Color(0xFF090E17),
           body: Center(child: CircularProgressIndicator()),
         );
       }
@@ -78,7 +78,7 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
         }
       });
       return const Scaffold(
-        backgroundColor: Color(0xFF070B13),
+        backgroundColor: Color(0xFF090E17),
         body: Center(child: CircularProgressIndicator()),
       );
     }
@@ -178,9 +178,9 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFC857).withOpacity(0.1),
+                        color: const Color(0xFFEBC78B).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFFFC857).withOpacity(0.35)),
+                        border: Border.all(color: const Color(0xFFEBC78B).withOpacity(0.35)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -189,7 +189,7 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
                             width: 6,
                             height: 6,
                             decoration: const BoxDecoration(
-                              color: Color(0xFFFFC857),
+                              color: Color(0xFFEBC78B),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -200,7 +200,7 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
                               fontSize: 11,
                               letterSpacing: 2.2,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFFFFC857),
+                              color: Color(0xFFEBC78B),
                             ),
                           ),
                         ],
@@ -209,7 +209,7 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
                     const SizedBox(height: 14),
                     ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
-                        colors: [Color(0xFFFFF6DD), Color(0xFFFFD166), Color(0xFFD4A017)],
+                        colors: [Color(0xFFFFF6DD), Color(0xFFF4D9A7), Color(0xFFB38D59)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ).createShader(bounds),
@@ -247,12 +247,12 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F2018),
+                        color: const Color(0xFF172333),
                         borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: const Color(0xFF3FA97C).withOpacity(0.4)),
+                        border: Border.all(color: const Color(0xFF70C5B2).withOpacity(0.4)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF3FA97C).withOpacity(0.12),
+                            color: const Color(0xFF70C5B2).withOpacity(0.12),
                             blurRadius: 14,
                           ),
                         ],
@@ -260,14 +260,14 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.timer_outlined, color: Color(0xFF3FA97C), size: 18),
+                          const Icon(Icons.timer_outlined, color: Color(0xFF70C5B2), size: 18),
                           const SizedBox(width: 8),
                           Text(
                             _elapsed,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF3FA97C),
+                              color: Color(0xFF70C5B2),
                               letterSpacing: 1.5,
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),
@@ -382,12 +382,12 @@ class _AnimatedPortal extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFFFFC857).withOpacity(0.15 + pulse * 0.15),
+                    color: const Color(0xFFEBC78B).withOpacity(0.15 + pulse * 0.15),
                     width: 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFC857).withOpacity(0.05 + pulse * 0.1),
+                      color: const Color(0xFFEBC78B).withOpacity(0.05 + pulse * 0.1),
                       blurRadius: 30 + pulse * 20,
                       spreadRadius: pulse * 8,
                     ),
@@ -469,7 +469,7 @@ class _ArcPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFFFC857).withOpacity(0.7)
+      ..color = const Color(0xFFEBC78B).withOpacity(0.7)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
@@ -529,7 +529,7 @@ class _DotLoaderState extends State<_DotLoader> with SingleTickerProviderStateMi
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             color: active
-                ? const Color(0xFFFFC857)
+                ? const Color(0xFFEBC78B)
                 : Colors.white.withOpacity(0.15),
             borderRadius: BorderRadius.circular(4),
           ),

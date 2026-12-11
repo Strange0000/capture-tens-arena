@@ -184,7 +184,7 @@ class GameTable extends StatelessWidget {
                         spreadRadius: 2,
                       ),
                       BoxShadow(
-                        color: const Color(0xFFFFD166).withOpacity(0.08),
+                        color: const Color(0xFFF4D9A7).withOpacity(0.08),
                         blurRadius: 24,
                         spreadRadius: 1,
                       ),
@@ -201,14 +201,14 @@ class GameTable extends StatelessWidget {
                         end: Alignment.bottomRight,
                         colors: [
                           Color(0xFFFFF2C2),
-                          Color(0xFFFFD166),
-                          Color(0xFFFFC857),
-                          Color(0xFFD4A017),
+                          Color(0xFFF4D9A7),
+                          Color(0xFFEBC78B),
+                          Color(0xFFB38D59),
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFFD166).withOpacity(0.35),
+                          color: const Color(0xFFF4D9A7).withOpacity(0.35),
                           blurRadius: 8,
                         ),
                       ],
@@ -247,7 +247,7 @@ class GameTable extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: const BorderRadius.all(Radius.elliptical(999, 999)),
                               border: Border.all(
-                                color: const Color(0xFFFFD166).withOpacity(0.14),
+                                color: const Color(0xFFF4D9A7).withOpacity(0.14),
                                 width: 1.2,
                               ),
                             ),
@@ -487,14 +487,14 @@ class _AvatarCircle extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF07140E),
+            color: const Color(0xFF141D2B),
             border: Border.all(
-              color: active ? const Color(0xFFFFD166) : borderColor,
+              color: active ? const Color(0xFFF4D9A7) : borderColor,
               width: active ? 2.5 : 1.5,
             ),
             boxShadow: active
                 ? [
-                    BoxShadow(color: const Color(0xFFFFD166).withOpacity(0.55), blurRadius: 16, spreadRadius: 2),
+                    BoxShadow(color: const Color(0xFFF4D9A7).withOpacity(0.55), blurRadius: 16, spreadRadius: 2),
                     BoxShadow(color: accentColor.withOpacity(0.4), blurRadius: 24, spreadRadius: 4),
                   ]
                 : [
@@ -507,7 +507,7 @@ class _AvatarCircle extends StatelessWidget {
                 : Text(
                     initial,
                     style: TextStyle(
-                      color: active ? const Color(0xFFFFD166) : accentColor,
+                      color: active ? const Color(0xFFF4D9A7) : accentColor,
                       fontSize: size * 0.44,
                       fontWeight: FontWeight.w900,
                     ),
@@ -518,7 +518,7 @@ class _AvatarCircle extends StatelessWidget {
           const Positioned(
             top: -6,
             right: -4,
-            child: Icon(Icons.star_rounded, color: Color(0xFFFFD166), size: 16),
+            child: Icon(Icons.star_rounded, color: Color(0xFFF4D9A7), size: 16),
           ),
       ],
     );
@@ -610,12 +610,12 @@ class _NamePill extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.style_rounded, size: 11, color: Color(0xFFFFD166)),
+          const Icon(Icons.style_rounded, size: 11, color: Color(0xFFF4D9A7)),
           const SizedBox(width: 2),
           Text(
             '${player.cardCount}',
             style: const TextStyle(
-              color: Color(0xFFFFD166),
+              color: Color(0xFFF4D9A7),
               fontSize: 10,
               fontWeight: FontWeight.w900,
             ),
@@ -697,7 +697,7 @@ class _TimedChipState extends State<_TimedChip> {
     final timerColor = _progress > 0.4
         ? widget.accentColor
         : _progress > 0.2
-            ? const Color(0xFFFFD166)
+            ? const Color(0xFFF4D9A7)
             : const Color(0xFFFF5252);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -725,7 +725,7 @@ class _TimedChipState extends State<_TimedChip> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: const Color(0xFF070B13).withOpacity(0.88),
+            color: const Color(0xFF090E17).withOpacity(0.88),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: timerColor.withOpacity(0.5)),
           ),

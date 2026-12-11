@@ -12,7 +12,7 @@ class ReplayScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF070B13),
+      backgroundColor: const Color(0xFF090E17),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -30,7 +30,7 @@ class ReplayScreen extends StatelessWidget {
             child: Image.asset('assets/images/replay_bg.png', fit: BoxFit.cover),
           ),
           Positioned.fill(
-            child: Container(color: const Color(0xFF070B13).withOpacity(0.75)),
+            child: Container(color: const Color(0xFF090E17).withOpacity(0.75)),
           ),
 
           SafeArea(

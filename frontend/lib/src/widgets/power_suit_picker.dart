@@ -32,7 +32,7 @@ class _PowerSuitPickerState extends State<PowerSuitPicker> with SingleTickerProv
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFFC857).withOpacity(0.12 + _ctrl.value * 0.12),
+                color: const Color(0xFFEBC78B).withOpacity(0.12 + _ctrl.value * 0.12),
                 blurRadius: 24 + _ctrl.value * 12,
                 spreadRadius: 2,
               ),
@@ -48,7 +48,7 @@ class _PowerSuitPickerState extends State<PowerSuitPicker> with SingleTickerProv
                   color: Colors.white.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFFFFC857).withOpacity(0.2 + _ctrl.value * 0.25),
+                    color: const Color(0xFFEBC78B).withOpacity(0.2 + _ctrl.value * 0.25),
                     width: 1.2,
                   ),
                 ),
@@ -71,7 +71,7 @@ class _PowerSuitPickerState extends State<PowerSuitPicker> with SingleTickerProv
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFFFC857),
+                  color: Color(0xFFEBC78B),
                   letterSpacing: 2.5,
                 ),
               ),

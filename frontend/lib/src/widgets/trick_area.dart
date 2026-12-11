@@ -330,7 +330,7 @@ class _PlayedCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         boxShadow: isWinner
-            ? [BoxShadow(color: const Color(0xFFFFC857).withOpacity(0.5), blurRadius: 16, spreadRadius: 2)]
+            ? [BoxShadow(color: const Color(0xFFEBC78B).withOpacity(0.5), blurRadius: 16, spreadRadius: 2)]
             : [],
       ),
       child: ArenaCardWidget(

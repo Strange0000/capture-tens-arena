@@ -201,11 +201,11 @@ class _ArenaCardWidgetState extends State<ArenaCardWidget> {
                 ),
                 border: Border.all(
                   color: isPower
-                      ? const Color(0xFFFFD166)
+                      ? const Color(0xFFF4D9A7)
                       : isTen
-                          ? const Color(0xFFD4A017)
+                          ? const Color(0xFFB38D59)
                           : (isPlayable
-                              ? const Color(0xFFFFC857)
+                              ? const Color(0xFFEBC78B)
                               : const Color(0xFFCCCCCC)),
                   width: (isPower || isTen)
                       ? 2.0
@@ -221,10 +221,10 @@ class _ArenaCardWidgetState extends State<ArenaCardWidget> {
                   if (isPlayable)
                     BoxShadow(
                       color: isPower
-                          ? const Color(0xFFFFD166).withOpacity(isHovered ? 0.6 : 0.25)
+                          ? const Color(0xFFF4D9A7).withOpacity(isHovered ? 0.6 : 0.25)
                           : isTen
-                              ? const Color(0xFFD4A017).withOpacity(isHovered ? 0.6 : 0.25)
-                              : const Color(0xFFFFC857).withOpacity(isHovered ? 0.45 : 0.18),
+                              ? const Color(0xFFB38D59).withOpacity(isHovered ? 0.6 : 0.25)
+                              : const Color(0xFFEBC78B).withOpacity(isHovered ? 0.45 : 0.18),
                       blurRadius: isHovered ? 18 : 8,
                       spreadRadius: isHovered ? 2 : 0,
                     ),
@@ -237,9 +237,9 @@ class _ArenaCardWidgetState extends State<ArenaCardWidget> {
                   ] else ...[
                     BoxShadow(
                       color: isPower
-                          ? const Color(0xFFFFD166).withOpacity(0.3)
+                          ? const Color(0xFFF4D9A7).withOpacity(0.3)
                           : isTen
-                              ? const Color(0xFFD4A017).withOpacity(0.25)
+                              ? const Color(0xFFB38D59).withOpacity(0.25)
                               : Colors.black.withOpacity(0.12),
                       blurRadius: isPower ? 10 : 5,
                       offset: const Offset(0, 2),
@@ -353,8 +353,8 @@ class _ArenaCardWidgetState extends State<ArenaCardWidget> {
                           height: 8 * scale,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: const Color(0xFFD4A017),
-                            boxShadow: [BoxShadow(color: const Color(0xFFD4A017).withOpacity(0.5), blurRadius: 4)],
+                            color: const Color(0xFFB38D59),
+                            boxShadow: [BoxShadow(color: const Color(0xFFB38D59).withOpacity(0.5), blurRadius: 4)],
                           ),
                         ),
                       ),
@@ -406,9 +406,9 @@ class _CardBack extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF11543F), Color(0xFF0B3D2E), Color(0xFF072A20)],
+          colors: [Color(0xFF23555A), Color(0xFF183F46), Color(0xFF102831)],
         ),
-        border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.4), width: 1.5),
+        border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.4), width: 1.5),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 6, offset: const Offset(0, 2)),
         ],
@@ -423,7 +423,7 @@ class _CardBack extends StatelessWidget {
                 margin: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.2), width: 0.5),
+                  border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.2), width: 0.5),
                 ),
               ),
             ),
@@ -433,12 +433,12 @@ class _CardBack extends StatelessWidget {
                 width: width * 0.4,
                 height: width * 0.4,
                 decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.3), width: 1),
+                  border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.3), width: 1),
                   borderRadius: BorderRadius.circular(2),
                 ),
                 child: Center(
                   child: Text('✦', style: TextStyle(
-                    color: const Color(0xFFD4A017).withOpacity(0.4),
+                    color: const Color(0xFFB38D59).withOpacity(0.4),
                     fontSize: width * 0.2,
                   )),
                 ),

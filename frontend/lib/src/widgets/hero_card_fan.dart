@@ -88,7 +88,7 @@ class _HeroCardFanState extends State<HeroCardFan>
                     gradient: RadialGradient(
                       colors: [
                         ArenaColors.gold.withOpacity(0.18),
-                        const Color(0xFF0F3827).withOpacity(0.22),
+                        const Color(0xFF203E4C).withOpacity(0.22),
                         Colors.transparent,
                       ],
                       stops: const [0.0, 0.45, 1.0],
@@ -234,7 +234,7 @@ class _MiniCard extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFFFFBF2), Color(0xFFEFE6CF)],
+                colors: [Color(0xFFFFF9ED), Color(0xFFEFE6CF)],
               )
             : const LinearGradient(
                 begin: Alignment.topLeft,
@@ -318,7 +318,7 @@ class _HeroTenCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE9A8), Color(0xFFFFC857), Color(0xFFD4A017)],
+          colors: [Color(0xFFFFE9A8), Color(0xFFEBC78B), Color(0xFFB38D59)],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFF8A6D1B), width: 1.5),
