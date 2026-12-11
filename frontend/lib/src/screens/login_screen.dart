@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../services/auth_service.dart' show GoogleSwitchResult;
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/tournament_cover.dart';
 import '../widgets/arena_loading.dart';
 import '../widgets/hero_card_fan.dart';
 import '../widgets/royal_widgets.dart';
@@ -263,8 +264,7 @@ class _LoginScreenState extends State<LoginScreen>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/tournament_cover.jpg', fit: BoxFit.cover,
-            alignment: Alignment.center, errorBuilder: (_, __, ___) => const ColoredBox(color: ArenaColors.panel)),
+          const TournamentCover(),
           const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
             begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0x00090E17), Color(0x22090E17), Color(0xEE090E17)]))),
