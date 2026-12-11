@@ -1,17 +1,15 @@
 {
-  "framework": null,
-  "installCommand": "git clone --depth 1 --branch 3.32.1 https://github.com/flutter/flutter.git /tmp/capture-tens-flutter",
-  "buildCommand": "cd frontend && /tmp/capture-tens-flutter/bin/flutter pub get && /tmp/capture-tens-flutter/bin/flutter build web --release",
-  "outputDirectory": "frontend/build/web",
-  "headers": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/(index.html|flutter_bootstrap.js|flutter_service_worker.js|main.dart.js)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "frontend/build/web/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "frontend/build/web/$1"
     }
   ]
 }
