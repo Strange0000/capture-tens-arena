@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Capture Tens', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, height: 1)),
-                        Text('Arena', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFFEBC78B), height: 1)),
+                        Text('Arena', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFFFFC857), height: 1)),
                       ],
                     ),
                   ),
@@ -165,7 +165,7 @@ class _RankPanel extends StatelessWidget {
       decoration: BoxDecoration(color: const Color(0xFF101826), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
       child: Row(
         children: [
-          const Icon(Icons.diamond, color: Color(0xFFEBC78B), size: 28),
+          const Icon(Icons.diamond, color: Color(0xFFFFC857), size: 28),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -190,12 +190,12 @@ class _QueueBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: const Color(0xFF70C5B2).withOpacity(0.1), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFF70C5B2).withOpacity(0.3))),
+      decoration: BoxDecoration(color: const Color(0xFF3FA97C).withOpacity(0.1), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFF3FA97C).withOpacity(0.3))),
       child: Row(
         children: [
-          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF70C5B2))),
+          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3FA97C))),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Searching for players…', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF70C5B2)))),
+          const Expanded(child: Text('Searching for players…', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF3FA97C)))),
           TextButton(onPressed: onCancel, child: const Text('Cancel')),
         ],
       ),
@@ -210,17 +210,17 @@ class _RoomBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: const Color(0xFFEBC78B).withOpacity(0.08), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFEBC78B).withOpacity(0.3))),
+      decoration: BoxDecoration(color: const Color(0xFFFFC857).withOpacity(0.08), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFFFC857).withOpacity(0.3))),
       child: Row(
         children: [
-          const Icon(Icons.meeting_room, color: Color(0xFFEBC78B), size: 20),
+          const Icon(Icons.meeting_room, color: Color(0xFFFFC857), size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Share this code with friends', style: TextStyle(fontSize: 12, color: Colors.white54)),
-                Text(code, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 6, color: Color(0xFFEBC78B))),
+                Text(code, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 6, color: Color(0xFFFFC857))),
               ],
             ),
           ),

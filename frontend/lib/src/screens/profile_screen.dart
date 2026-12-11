@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-import '../widgets/arena_content_area.dart';
 import 'package:provider/provider.dart';
 
 import '../models/rank_info.dart';
@@ -17,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
     if (!app.isLoggedIn) {
       if (app.isAuthChecking) {
         return const Scaffold(
-          backgroundColor: Color(0xFF090E17),
+          backgroundColor: Color(0xFF070B13),
           body: Center(child: CircularProgressIndicator()),
         );
       }
@@ -27,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
         }
       });
       return const Scaffold(
-        backgroundColor: Color(0xFF090E17),
+        backgroundColor: Color(0xFF070B13),
         body: Center(child: CircularProgressIndicator()),
       );
     }
@@ -39,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
     final tierColor = rank.color;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF090E17),
+      backgroundColor: const Color(0xFF070B13),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -61,12 +59,11 @@ class ProfileScreen extends StatelessWidget {
           ),
           // Dark overlay for readability
           Positioned.fill(
-            child: Container(color: const Color(0xFF090E17).withOpacity(0.65)),
+            child: Container(color: const Color(0xFF070B13).withOpacity(0.65)),
           ),
 
           // Scrollable content
-          ArenaContentArea(
-            maxWidth: 880,
+          SafeArea(
             child: ListView(
               padding: const EdgeInsets.only(bottom: 40),
               children: [
@@ -102,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                          border: Border.all(color: const Color(0xFF090E17), width: 4),
+                          border: Border.all(color: const Color(0xFF070B13), width: 4),
                           boxShadow: [
                             BoxShadow(color: tierColor.withOpacity(0.5), blurRadius: 28, spreadRadius: 4),
                           ],
@@ -113,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 42,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF090E17),
+                              color: Color(0xFF070B13),
                             ),
                           ),
                         ),
@@ -211,7 +208,7 @@ class ProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
-                      Expanded(child: _StatCard(label: 'Wins', value: '${rank.wins}', icon: Icons.emoji_events, color: const Color(0xFFEBC78B))),
+                      Expanded(child: _StatCard(label: 'Wins', value: '${rank.wins}', icon: Icons.emoji_events, color: const Color(0xFFFFC857))),
                       const SizedBox(width: 12),
                       Expanded(child: _StatCard(label: 'Losses', value: '${rank.losses}', icon: Icons.close, color: Colors.redAccent)),
                       const SizedBox(width: 12),

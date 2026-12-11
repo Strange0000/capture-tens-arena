@@ -39,9 +39,9 @@ class RoyalBackground extends StatelessWidget {
                 center: Alignment(0, -0.35),
                 radius: 1.25,
                 colors: [
-                  Color(0xFF203E4C),
-                  Color(0xFF101927),
-                  Color(0xFF090E17),
+                  Color(0xFF0F3827),
+                  Color(0xFF08150F),
+                  Color(0xFF040A07),
                 ],
               ),
             ),
@@ -63,8 +63,8 @@ class RoyalBackground extends StatelessWidget {
                 radius: 1.15,
                 colors: [
                   Colors.black.withOpacity(isCustomBackdrop ? 0.12 : (useCinematicBackdrop ? 0.38 : 0.0)),
-                  const Color(0xFF090E17).withOpacity(isCustomBackdrop ? 0.32 : (useCinematicBackdrop ? 0.86 : 0.40)),
-                  const Color(0xFF090E17).withOpacity(isCustomBackdrop ? 0.65 : 1.0),
+                  const Color(0xFF040A07).withOpacity(isCustomBackdrop ? 0.32 : (useCinematicBackdrop ? 0.86 : 0.40)),
+                  const Color(0xFF040A07).withOpacity(isCustomBackdrop ? 0.65 : 1.0),
                 ],
                 stops: const [0.0, 0.65, 1.0],
               ),
@@ -160,18 +160,18 @@ class RoyalPanel extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: const Color(0xFF141D2B).withOpacity(0.92),
+        color: const Color(0xFF07140E).withOpacity(0.92),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: goldBorder
-              ? const Color(0xFFB38D59).withOpacity(0.42)
+              ? const Color(0xFFD4A017).withOpacity(0.42)
               : Colors.white.withOpacity(0.12),
           width: 1.2,
         ),
         boxShadow: [
           if (goldBorder)
             BoxShadow(
-              color: const Color(0xFFB38D59).withOpacity(0.08),
+              color: const Color(0xFFD4A017).withOpacity(0.08),
               blurRadius: 28,
               spreadRadius: 1,
             ),
@@ -226,7 +226,7 @@ class RoyalGoldButton extends StatelessWidget {
             ),
           )
         else if (icon != null) ...[
-          Icon(icon, size: 22, color: primary ? const Color(0xFF090E17) : ArenaColors.goldSoft),
+          Icon(icon, size: 22, color: primary ? const Color(0xFF070B13) : ArenaColors.goldSoft),
           const SizedBox(width: 10),
         ],
         Flexible(
@@ -238,7 +238,7 @@ class RoyalGoldButton extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.5,
-                  color: primary ? const Color(0xFF090E17) : ArenaColors.goldSoft,
+                  color: primary ? const Color(0xFF070B13) : ArenaColors.goldSoft,
                 ),
               ),
         ),
@@ -260,17 +260,17 @@ class RoyalGoldButton extends StatelessWidget {
                       end: Alignment.bottomCenter,
                       colors: [
                         Color(0xFFFFF2C2),
-                        Color(0xFFF4D9A7),
-                        Color(0xFFEBC78B),
-                        Color(0xFFB38D59),
+                        Color(0xFFFFD166),
+                        Color(0xFFFFC857),
+                        Color(0xFFD4A017),
                       ],
                     )
                   : const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color(0xFF26394B),
-                        Color(0xFF141D2B),
+                        Color(0xFF132B1F),
+                        Color(0xFF0A1811),
                       ],
                     ),
               borderRadius: BorderRadius.circular(12),
@@ -280,7 +280,7 @@ class RoyalGoldButton extends StatelessWidget {
               boxShadow: primary
                   ? [
                       BoxShadow(
-                        color: const Color(0xFFF4D9A7).withOpacity(0.35),
+                        color: const Color(0xFFFFD166).withOpacity(0.35),
                         blurRadius: 18,
                         spreadRadius: 1,
                         offset: const Offset(0, 4),
@@ -333,9 +333,9 @@ class RoyalTitle extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [
               Color(0xFFFFF2C2),
-              Color(0xFFF4D9A7),
-              Color(0xFFEBC78B),
-              Color(0xFFB38D59),
+              Color(0xFFFFD166),
+              Color(0xFFFFC857),
+              Color(0xFFD4A017),
             ],
           ).createShader(bounds),
           child: Text(
@@ -372,7 +372,7 @@ class RoyalTitle extends StatelessWidget {
               child: Text(
                 '♦',
                 style: TextStyle(
-                  color: Color(0xFFF4D9A7),
+                  color: Color(0xFFFFD166),
                   fontSize: 11,
                   shadows: [
                     Shadow(color: Color(0x88FFD166), blurRadius: 6),

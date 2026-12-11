@@ -76,16 +76,16 @@ class CapturesBar extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF0F261B), Color(0xFF141D2B)],
+                colors: [Color(0xFF0F261B), Color(0xFF07140E)],
               ),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: const Color(0xFFB38D59).withOpacity(0.50),
+                color: const Color(0xFFD4A017).withOpacity(0.50),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFF4D9A7).withOpacity(0.12),
+                  color: const Color(0xFFFFD166).withOpacity(0.12),
                   blurRadius: 20,
                   spreadRadius: 1,
                 ),
@@ -283,7 +283,7 @@ class _ScoreRows extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: 6),
                         child: Text(
                           '—',
-                          style: TextStyle(fontSize: 16, color: Color(0xFFF4D9A7), fontWeight: FontWeight.bold),
+                          style: TextStyle(fontSize: 16, color: Color(0xFFFFD166), fontWeight: FontWeight.bold),
                         ),
                       ),
                       Text(
@@ -298,13 +298,13 @@ class _ScoreRows extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF4D9A7).withOpacity(0.15),
+                          color: const Color(0xFFFFD166).withOpacity(0.15),
                           borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: const Color(0xFFF4D9A7).withOpacity(0.35), width: 0.8),
+                          border: Border.all(color: const Color(0xFFFFD166).withOpacity(0.35), width: 0.8),
                         ),
                         child: const Text(
                           '10s',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Color(0xFFF4D9A7), letterSpacing: 0.5),
+                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Color(0xFFFFD166), letterSpacing: 0.5),
                         ),
                       ),
                     ],

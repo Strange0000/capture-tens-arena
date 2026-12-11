@@ -168,7 +168,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!app.isLoggedIn) {
       if (app.isAuthChecking) {
         return const Scaffold(
-          backgroundColor: Color(0xFF090E17),
+          backgroundColor: Color(0xFF070B13),
           body: Center(child: CircularProgressIndicator()),
         );
       }
@@ -178,7 +178,7 @@ class _GameScreenState extends State<GameScreen> {
         }
       });
       return const Scaffold(
-        backgroundColor: Color(0xFF090E17),
+        backgroundColor: Color(0xFF070B13),
         body: Center(child: CircularProgressIndicator()),
       );
     }
@@ -187,7 +187,7 @@ class _GameScreenState extends State<GameScreen> {
 
     if (match == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF090E17),
+        backgroundColor: const Color(0xFF070B13),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -224,7 +224,7 @@ class _GameScreenState extends State<GameScreen> {
                     errorBuilder: (_, __, ___) => Container(
                       color: const Color(0xFF0D3B2E),
                       child: const Center(
-                        child: Icon(Icons.style_rounded, color: Color(0xFFEBC78B), size: 56),
+                        child: Icon(Icons.style_rounded, color: Color(0xFFFFC857), size: 56),
                       ),
                     ),
                   ),
@@ -258,7 +258,7 @@ class _GameScreenState extends State<GameScreen> {
                     borderRadius: BorderRadius.circular(8),
                     child: const LinearProgressIndicator(
                       backgroundColor: Color(0x33FFC857),
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFEBC78B)),
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFC857)),
                       minHeight: 4,
                     ),
                   ),
@@ -365,7 +365,7 @@ class _GameScreenState extends State<GameScreen> {
         _showBannerAlert(
           announcement,
           Icons.smart_toy_rounded,
-          const Color(0xFFF4D9A7),
+          const Color(0xFFFFD166),
         );
       });
     }
@@ -375,7 +375,7 @@ class _GameScreenState extends State<GameScreen> {
       final selector = match.players.firstWhere((p) => p.seat == match.firstPlayerSeat, orElse: () => match.players.first).username;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _showBannerAlert('$selector declared ${match.powerSuit!.toUpperCase()} as TRUMP!', Icons.flash_on_rounded, const Color(0xFFF4D9A7));
+        _showBannerAlert('$selector declared ${match.powerSuit!.toUpperCase()} as TRUMP!', Icons.flash_on_rounded, const Color(0xFFFFD166));
       });
     }
     _lastPowerSuit = match.powerSuit;
@@ -442,18 +442,18 @@ class _GameScreenState extends State<GameScreen> {
             ),
             decoration: BoxDecoration(
               color: (match.mode == 'ranked'
-                      ? const Color(0xFFF4D9A7)
+                      ? const Color(0xFFFFD166)
                       : match.mode == 'private'
-                          ? const Color(0xFFB38D59)
-                          : const Color(0xFF70C5B2))
+                          ? const Color(0xFFD4A017)
+                          : const Color(0xFF3FA97C))
                   .withOpacity(0.12),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: (match.mode == 'ranked'
-                        ? const Color(0xFFF4D9A7)
+                        ? const Color(0xFFFFD166)
                         : match.mode == 'private'
-                            ? const Color(0xFFB38D59)
-                            : const Color(0xFF70C5B2))
+                            ? const Color(0xFFD4A017)
+                            : const Color(0xFF3FA97C))
                     .withOpacity(0.35),
                 width: 1.0,
               ),
@@ -466,10 +466,10 @@ class _GameScreenState extends State<GameScreen> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: match.mode == 'ranked'
-                        ? const Color(0xFFF4D9A7)
+                        ? const Color(0xFFFFD166)
                         : match.mode == 'private'
-                            ? const Color(0xFFB38D59)
-                            : const Color(0xFF70C5B2),
+                            ? const Color(0xFFD4A017)
+                            : const Color(0xFF3FA97C),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -481,10 +481,10 @@ class _GameScreenState extends State<GameScreen> {
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.2,
                     color: match.mode == 'ranked'
-                        ? const Color(0xFFF4D9A7)
+                        ? const Color(0xFFFFD166)
                         : match.mode == 'private'
-                            ? const Color(0xFFB38D59)
-                            : const Color(0xFF70C5B2),
+                            ? const Color(0xFFD4A017)
+                            : const Color(0xFF3FA97C),
                   ),
                 ),
               ],
@@ -514,7 +514,7 @@ class _GameScreenState extends State<GameScreen> {
                     const PopupMenuItem(
                       value: 'restart',
                       child: Row(children: [
-                        Icon(Icons.refresh_rounded, color: Color(0xFFF4D9A7), size: 18),
+                        Icon(Icons.refresh_rounded, color: Color(0xFFFFD166), size: 18),
                         SizedBox(width: 10),
                         Text('Restart Match'),
                       ]),
@@ -526,7 +526,7 @@ class _GameScreenState extends State<GameScreen> {
                         AudioService.instance.soundEnabled
                             ? Icons.volume_up_rounded
                             : Icons.volume_off_rounded,
-                        color: const Color(0xFF70C5B2),
+                        color: const Color(0xFF3FA97C),
                         size: 18,
                       ),
                       const SizedBox(width: 10),
@@ -547,14 +547,14 @@ class _GameScreenState extends State<GameScreen> {
               if (match.players.any((p) => p.isBot) && match.mode != 'ranked')
                 IconButton(
                   tooltip: 'Restart Match',
-                  icon: const Icon(Icons.refresh_rounded, color: Color(0xFFF4D9A7), size: 20),
+                  icon: const Icon(Icons.refresh_rounded, color: Color(0xFFFFD166), size: 20),
                   onPressed: () => _confirmRestart(context, app),
                 ),
               IconButton(
                 tooltip: AudioService.instance.soundEnabled ? 'Mute Sound' : 'Unmute Sound',
                 icon: Icon(
                   AudioService.instance.soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                  color: AudioService.instance.soundEnabled ? const Color(0xFF70C5B2) : Colors.white38,
+                  color: AudioService.instance.soundEnabled ? const Color(0xFF3FA97C) : Colors.white38,
                   size: 20,
                 ),
                 onPressed: () {
@@ -614,15 +614,15 @@ class _GameScreenState extends State<GameScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF183F46).withOpacity(0.85),
+                          color: const Color(0xFF0B3D2E).withOpacity(0.85),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: const Color(0xFFEBC78B), width: 1),
+                              color: const Color(0xFFFFC857), width: 1),
                         ),
                         child: const Text(
                           '👑  SELECTING TRUMP SUIT',
                           style: TextStyle(
-                            color: Color(0xFFEBC78B),
+                            color: Color(0xFFFFC857),
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
@@ -665,7 +665,7 @@ class _GameScreenState extends State<GameScreen> {
                                 decoration: BoxDecoration(
                                   color: ArenaColors.panel.withOpacity(0.92),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: const Color(0xFF70C5B2).withOpacity(0.4), width: 1.5),
+                                  border: Border.all(color: const Color(0xFF3FA97C).withOpacity(0.4), width: 1.5),
                                   boxShadow: [
                                     BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 14),
                                   ],
@@ -773,7 +773,7 @@ class _GameScreenState extends State<GameScreen> {
                                 onIllegalTap: (reason) => _showBannerAlert(
                                   reason,
                                   Icons.info_outline_rounded,
-                                  const Color(0xFFF4D9A7),
+                                  const Color(0xFFFFD166),
                                   sticky: true,
                                 ),
                                 onLegalPlay: () {
@@ -826,12 +826,12 @@ class _GameScreenState extends State<GameScreen> {
                                   color: ArenaColors.panel.withOpacity(0.92),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: (_bannerColor ?? const Color(0xFFF4D9A7)).withOpacity(0.6),
+                                    color: (_bannerColor ?? const Color(0xFFFFD166)).withOpacity(0.6),
                                     width: 1.5,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: (_bannerColor ?? const Color(0xFFF4D9A7)).withOpacity(0.35),
+                                      color: (_bannerColor ?? const Color(0xFFFFD166)).withOpacity(0.35),
                                       blurRadius: 18,
                                       spreadRadius: 1,
                                     ),
@@ -842,7 +842,7 @@ class _GameScreenState extends State<GameScreen> {
                                   children: [
                                     Icon(
                                       _bannerIcon ?? Icons.flash_on_rounded,
-                                      color: _bannerColor ?? const Color(0xFFF4D9A7),
+                                      color: _bannerColor ?? const Color(0xFFFFD166),
                                       size: 18,
                                     ),
                                     const SizedBox(width: 10),
@@ -958,7 +958,7 @@ class _GameScreenState extends State<GameScreen> {
           side: BorderSide(color: Colors.redAccent.withOpacity(0.3)),
         ),
         title: Row(children: [
-          Icon(isFinished ? Icons.home_rounded : Icons.exit_to_app_rounded, color: isFinished ? const Color(0xFFEBC78B) : Colors.redAccent, size: 22),
+          Icon(isFinished ? Icons.home_rounded : Icons.exit_to_app_rounded, color: isFinished ? const Color(0xFFFFC857) : Colors.redAccent, size: 22),
           const SizedBox(width: 10),
           Text(isFinished ? 'Back to Lobby?' : 'Leave Match?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ]),
@@ -971,7 +971,7 @@ class _GameScreenState extends State<GameScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(isFinished ? 'Stay Here' : 'Stay in Game', style: const TextStyle(color: Color(0xFFEBC78B), fontWeight: FontWeight.w700)),
+            child: Text(isFinished ? 'Stay Here' : 'Stay in Game', style: const TextStyle(color: Color(0xFFFFC857), fontWeight: FontWeight.w700)),
           ),
           // Plain InkWell tap target with an opaque hit area, not
           // an ElevatedButton: quick taps on this button did nothing
@@ -983,7 +983,7 @@ class _GameScreenState extends State<GameScreen> {
               onTap: () => Navigator.pop(ctx, true),
               child: Ink(
                 decoration: BoxDecoration(
-                  color: isFinished ? const Color(0xFFEBC78B) : Colors.redAccent,
+                  color: isFinished ? const Color(0xFFFFC857) : Colors.redAccent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
@@ -991,7 +991,7 @@ class _GameScreenState extends State<GameScreen> {
                   isFinished ? 'Back to Lobby' : 'Leave Match',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    color: isFinished ? const Color(0xFF090E17) : Colors.white,
+                    color: isFinished ? const Color(0xFF070B13) : Colors.white,
                   ),
                 ),
               ),
@@ -1020,10 +1020,10 @@ class _GameScreenState extends State<GameScreen> {
         backgroundColor: ArenaColors.panel,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Color(0xFFF4D9A7), width: 1.2),
+          side: const BorderSide(color: Color(0xFFFFD166), width: 1.2),
         ),
         title: const Row(children: [
-          Icon(Icons.refresh_rounded, color: Color(0xFFF4D9A7), size: 22),
+          Icon(Icons.refresh_rounded, color: Color(0xFFFFD166), size: 22),
           SizedBox(width: 10),
           Text('Restart Match?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ]),
@@ -1038,8 +1038,8 @@ class _GameScreenState extends State<GameScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF4D9A7),
-              foregroundColor: const Color(0xFF090E17),
+              backgroundColor: const Color(0xFFFFD166),
+              foregroundColor: const Color(0xFF070B13),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             ),
@@ -1074,7 +1074,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text('Capture Tens Arena Rules', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFF4D9A7))),
+            const Text('Capture Tens Arena Rules', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFD166))),
             const SizedBox(height: 14),
             const _QuickRule('🎯', 'Capture the most 10s over 13 tricks! Most 10s wins; tied? Most cards, then most aces.'),
             const _QuickRule('🚫', 'First trick: no Power Suit cards and no 10s.'),
@@ -1105,20 +1105,20 @@ class _GameScreenState extends State<GameScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFF161F33).withOpacity(0.95),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.4)),
+              border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.4)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: isTeammate ? const Color(0xFF70C5B2).withOpacity(0.2) : Colors.white10,
+                  backgroundColor: isTeammate ? const Color(0xFF3FA97C).withOpacity(0.2) : Colors.white10,
                   child: Text(
                     player.username.isEmpty ? '?' : player.username[0].toUpperCase(),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: isTeammate ? const Color(0xFF70C5B2) : Colors.white,
+                      color: isTeammate ? const Color(0xFF3FA97C) : Colors.white,
                     ),
                   ),
                 ),
@@ -1137,23 +1137,23 @@ class _GameScreenState extends State<GameScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF70C5B2).withOpacity(0.15),
+                      color: const Color(0xFF3FA97C).withOpacity(0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_circle, color: Color(0xFF70C5B2), size: 16),
+                        Icon(Icons.check_circle, color: Color(0xFF3FA97C), size: 16),
                         SizedBox(width: 6),
-                        Text('Already Friends', style: TextStyle(color: Color(0xFF70C5B2), fontWeight: FontWeight.bold)),
+                        Text('Already Friends', style: TextStyle(color: Color(0xFF3FA97C), fontWeight: FontWeight.bold)),
                       ],
                     ),
                   )
                 else
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEBC78B),
-                      foregroundColor: const Color(0xFF090E17),
+                      backgroundColor: const Color(0xFFFFC857),
+                      foregroundColor: const Color(0xFF070B13),
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),

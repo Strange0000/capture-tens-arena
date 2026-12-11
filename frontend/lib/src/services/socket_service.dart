@@ -55,10 +55,11 @@ class SocketService {
     _socket = io.io(
       baseUrl,
       io.OptionBuilder()
-          .setTransports(['polling', 'websocket'])
+          .setTransports(['websocket'])
+          .setExtraHeaders({})
           .setAuth({'token': token})
           .enableForceNew()
-          .disableAutoConnect()
+          .enableAutoConnect()
           .enableReconnection()
           .build(),
     );
