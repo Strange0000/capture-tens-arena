@@ -123,7 +123,7 @@ class _DealAnimationState extends State<DealAnimation>
                   child: Text(
                     t < 0.4 ? 'Shuffling...' : 'Dealing...',
                     style: const TextStyle(
-                      color: Color(0xFFEBC78B), fontSize: 15,
+                      color: Color(0xFFFFC857), fontSize: 15,
                       fontWeight: FontWeight.w700, letterSpacing: 2,
                     ),
                   ),
@@ -148,10 +148,10 @@ class _CardBack extends StatelessWidget {
           begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: [Color(0xFF1A2744), Color(0xFF0E1A2E)],
         ),
-        border: Border.all(color: const Color(0xFFB38D59).withOpacity(0.35), width: 1),
+        border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.35), width: 1),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 3, offset: const Offset(0, 2))],
       ),
-      child: Center(child: Text('✦', style: TextStyle(color: const Color(0xFFB38D59).withOpacity(0.3), fontSize: 14))),
+      child: Center(child: Text('✦', style: TextStyle(color: const Color(0xFFD4A017).withOpacity(0.3), fontSize: 14))),
     );
   }
 }

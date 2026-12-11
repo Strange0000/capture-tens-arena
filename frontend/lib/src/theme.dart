@@ -10,31 +10,31 @@ import 'package:flutter/material.dart';
 /// home / login, lobby, game table, score pill, victory card.
 class ArenaColors {
   // Casino room
-  static const ink = Color(0xFF090E17);
-  static const surface = Color(0xFF141D2B);
-  static const panel = Color(0xFF172333);
-  static const panelLight = Color(0xFF202F40);
+  static const ink = Color(0xFF060D0A);
+  static const surface = Color(0xFF0E1F17);
+  static const panel = Color(0xFF0F2018);
+  static const panelLight = Color(0xFF14291E);
   // Green felt
-  static const felt = Color(0xFF183F46);
-  static const feltDark = Color(0xFF102831);
-  static const feltLight = Color(0xFF23555A);
-  static const feltBright = Color(0xFF286B64);
+  static const felt = Color(0xFF0B3D2E);
+  static const feltDark = Color(0xFF072A20);
+  static const feltLight = Color(0xFF11543F);
+  static const feltBright = Color(0xFF14663F);
   // Wooden table rim
-  static const wood = Color(0xFF665344);
-  static const woodDark = Color(0xFF3E3431);
-  static const woodDeep = Color(0xFF24232B);
+  static const wood = Color(0xFF8A5A2B);
+  static const woodDark = Color(0xFF5C3A17);
+  static const woodDeep = Color(0xFF3E2712);
   // Gold — the one primary accent
-  static const gold = Color(0xFFEBC78B);
-  static const goldDeep = Color(0xFFB38D59);
-  static const goldSoft = Color(0xFFF4D9A7);
-  static const champagne = Color(0xFFE6C99B);
+  static const gold = Color(0xFFFFC857);
+  static const goldDeep = Color(0xFFD4A017);
+  static const goldSoft = Color(0xFFFFD166);
+  static const champagne = Color(0xFFE9C46A);
   // Muted felt-green secondary (was bright cyan 0xFF48E5C2).
   // Kept under the old name so every screen that used it re-skins
   // automatically; new code should use `emerald`.
-  static const cyan = Color(0xFF70C5B2);
-  static const emerald = Color(0xFF70C5B2);
-  static const cream = Color(0xFFF2EDE3);
-  static const cardWhite = Color(0xFFFFF9ED);
+  static const cyan = Color(0xFF3FA97C);
+  static const emerald = Color(0xFF3FA97C);
+  static const cream = Color(0xFFF5EFE0);
+  static const cardWhite = Color(0xFFFFFBF2);
   static const danger = Color(0xFFFF6B6B);
   static const ruby = Color(0xFFD96A6A);
 }
@@ -56,20 +56,16 @@ ThemeData buildArenaTheme() {
       surface: surface,
       error: const Color(0xFFFF6B6B),
     ),
-    fontFamily: 'ArenaSans',
+    fontFamily: 'Roboto',
   );
 
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: ArenaColors.cream, displayColor: ArenaColors.cream),
-    visualDensity: VisualDensity.standard,
-    tooltipTheme: const TooltipThemeData(waitDuration: Duration(milliseconds: 350)),
-
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: 'ArenaSans',
+        fontFamily: 'Roboto',
         fontWeight: FontWeight.w800,
         fontSize: 18,
         color: Colors.white,
@@ -145,7 +141,7 @@ ThemeData buildArenaTheme() {
     ),
 
     snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Color(0xFF202F40),
+      backgroundColor: Color(0xFF14291E),
       contentTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(

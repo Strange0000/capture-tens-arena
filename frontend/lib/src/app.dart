@@ -88,7 +88,6 @@ class CaptureTensApp extends StatelessWidget {
                 parent: animation,
                 curve: Curves.easeOutCubic,
               );
-              if (MediaQuery.disableAnimationsOf(context)) return child;
               return SlideTransition(
                 position: Tween<Offset>(
                   begin: const Offset(0, 0.15),
@@ -111,7 +110,6 @@ class CaptureTensApp extends StatelessWidget {
           transitionDuration: const Duration(milliseconds: 400),
           transitionsBuilder:
               (context, animation, secondaryAnimation, child) {
-            if (MediaQuery.disableAnimationsOf(context)) return child;
             return FadeTransition(
               opacity: CurvedAnimation(
                 parent: animation,

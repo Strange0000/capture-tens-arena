@@ -38,13 +38,3 @@ flutter:
   assets:
     - assets/audio/
     - assets/images/
-  fonts:
-    - family: ArenaDisplay
-      fonts:
-        - asset: assets/fonts/CormorantGaramond_700Bold.ttf
-          weight: 700
-    - family: ArenaSans
-      fonts:
-        - asset: assets/fonts/DMSans_400Regular.ttf
-        - asset: assets/fonts/DMSans_700Bold.ttf
-          weight: 700

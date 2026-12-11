@@ -97,9 +97,9 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                       center: Alignment(0, -0.15),
                       radius: 1.15,
                       colors: [
-                        Color(0xFF203E4C), // Deep casino emerald center
+                        Color(0xFF0F3827), // Deep casino emerald center
                         Color(0xFF092218),
-                        Color(0xFF090E17), // Velvet onyx vignette edge
+                        Color(0xFF040A07), // Velvet onyx vignette edge
                       ],
                       stops: [0.0, 0.55, 1.0],
                     ),
@@ -119,8 +119,8 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                       radius: 1.0,
                       colors: [
                         Colors.black.withOpacity(0.35),
-                        const Color(0xFF090E17).withOpacity(0.85),
-                        const Color(0xFF090E17),
+                        const Color(0xFF040A07).withOpacity(0.85),
+                        const Color(0xFF040A07),
                       ],
                       stops: const [0.0, 0.65, 1.0],
                     ),
@@ -158,7 +158,7 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                     top: 0.72 + 0.02 * math.sin(t + 1),
                     opacity: 0.07,
                     size: 34,
-                    color: const Color(0xFFF4D9A7),
+                    color: const Color(0xFFFFD166),
                   ),
                   _FloatingSuit(
                     suit: '♣',
@@ -198,12 +198,12 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFEBC78B).withOpacity(0.18 + 0.12 * pulse),
+                                      color: const Color(0xFFFFC857).withOpacity(0.18 + 0.12 * pulse),
                                       blurRadius: 40 + (16 * pulse),
                                       spreadRadius: 8 + (6 * pulse),
                                     ),
                                     BoxShadow(
-                                      color: const Color(0xFF286B64).withOpacity(0.35),
+                                      color: const Color(0xFF1B7A4D).withOpacity(0.35),
                                       blurRadius: 70,
                                       spreadRadius: 20,
                                     ),
@@ -215,7 +215,7 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(22),
                                   border: Border.all(
-                                    color: const Color(0xFFEBC78B).withOpacity(0.4),
+                                    color: const Color(0xFFFFC857).withOpacity(0.4),
                                     width: 1.5,
                                   ),
                                   boxShadow: [
@@ -252,8 +252,8 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                       shaderCallback: (bounds) => const LinearGradient(
                         colors: [
                           Color(0xFFFFF9E6),
-                          Color(0xFFF4D9A7),
-                          Color(0xFFB38D59),
+                          Color(0xFFFFD166),
+                          Color(0xFFD4A017),
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -283,7 +283,7 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                             gradient: LinearGradient(
                               colors: [
                                 Colors.transparent,
-                                const Color(0xFFEBC78B).withOpacity(0.55),
+                                const Color(0xFFFFC857).withOpacity(0.55),
                               ],
                             ),
                           ),
@@ -293,7 +293,7 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                           child: Text(
                             '♦',
                             style: TextStyle(
-                              color: Color(0xFFEBC78B),
+                              color: Color(0xFFFFC857),
                               fontSize: 9,
                             ),
                           ),
@@ -304,7 +304,7 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFFEBC78B).withOpacity(0.55),
+                                const Color(0xFFFFC857).withOpacity(0.55),
                                 Colors.transparent,
                               ],
                             ),
@@ -328,12 +328,12 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                       color: const Color(0xFF0C2B1E).withOpacity(0.85),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: const Color(0xFF70C5B2).withOpacity(0.45),
+                        color: const Color(0xFF3FA97C).withOpacity(0.45),
                         width: 1.2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF70C5B2).withOpacity(0.14),
+                          color: const Color(0xFF3FA97C).withOpacity(0.14),
                           blurRadius: 18,
                         ),
                       ],
@@ -345,11 +345,11 @@ class _ArenaLoadingState extends State<ArenaLoading> with TickerProviderStateMix
                           width: 7,
                           height: 7,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF70C5B2),
+                            color: Color(0xFF3FA97C),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0xFF70C5B2),
+                                color: Color(0xFF3FA97C),
                                 blurRadius: 8,
                                 spreadRadius: 1.5,
                               ),
@@ -406,7 +406,7 @@ class _FloatingSuit extends StatelessWidget {
     required this.top,
     required this.opacity,
     required this.size,
-    this.color = const Color(0xFFEBC78B),
+    this.color = const Color(0xFFFFC857),
   });
 
   final String suit;
@@ -485,7 +485,7 @@ class _GoldenAstrolabeLoaderState extends State<_GoldenAstrolabeLoader>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFFEBC78B).withOpacity(0.3),
+                      color: const Color(0xFFFFC857).withOpacity(0.3),
                       width: 1.5,
                     ),
                   ),
@@ -495,11 +495,11 @@ class _GoldenAstrolabeLoaderState extends State<_GoldenAstrolabeLoader>
                       width: 7,
                       height: 7,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFF4D9A7),
+                        color: Color(0xFFFFD166),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Color(0xFFF4D9A7),
+                            color: Color(0xFFFFD166),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -519,7 +519,7 @@ class _GoldenAstrolabeLoaderState extends State<_GoldenAstrolabeLoader>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF70C5B2).withOpacity(0.4),
+                      color: const Color(0xFF3FA97C).withOpacity(0.4),
                       width: 1.3,
                     ),
                   ),
@@ -529,11 +529,11 @@ class _GoldenAstrolabeLoaderState extends State<_GoldenAstrolabeLoader>
                       width: 5,
                       height: 5,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF70C5B2),
+                        color: Color(0xFF3FA97C),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Color(0xFF70C5B2),
+                            color: Color(0xFF3FA97C),
                             blurRadius: 6,
                             spreadRadius: 1.5,
                           ),
@@ -549,11 +549,11 @@ class _GoldenAstrolabeLoaderState extends State<_GoldenAstrolabeLoader>
                 width: 11,
                 height: 11,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4D9A7),
+                  color: const Color(0xFFFFD166),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFF4D9A7).withOpacity(0.55 + 0.35 * math.sin(val * 2 * math.pi)),
+                      color: const Color(0xFFFFD166).withOpacity(0.55 + 0.35 * math.sin(val * 2 * math.pi)),
                       blurRadius: 14,
                       spreadRadius: 2.5,
                     ),

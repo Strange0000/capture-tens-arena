@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-import '../widgets/arena_content_area.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
@@ -38,7 +36,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     final total = _achievements.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF090E17),
+      backgroundColor: const Color(0xFF070B13),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -57,13 +55,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFF0D1B2A), Color(0xFF090E17)],
+                  colors: [Color(0xFF0D1B2A), Color(0xFF070B13)],
                 ),
               ),
             ),
           ),
-          ArenaContentArea(
-            maxWidth: 1080,
+          SafeArea(
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: Color(0xFF48E5C2)))
                 : Column(
@@ -77,7 +74,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                             gradient: LinearGradient(
                               colors: [
                                 const Color(0xFF48E5C2).withOpacity(0.1),
-                                const Color(0xFFEBC78B).withOpacity(0.05),
+                                const Color(0xFFFFC857).withOpacity(0.05),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
@@ -89,7 +86,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEBC78B).withOpacity(0.15),
+                                  color: const Color(0xFFFFC857).withOpacity(0.15),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Center(
@@ -126,8 +123,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       Expanded(
                         child: GridView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-                          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 220,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
                             childAspectRatio: 0.8,
@@ -184,7 +181,7 @@ class _AchievementTile extends StatelessWidget {
                 Text(
                   name,
                   style: TextStyle(
-                    color: unlocked ? const Color(0xFFEBC78B) : Colors.white54,
+                    color: unlocked ? const Color(0xFFFFC857) : Colors.white54,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -216,16 +213,16 @@ class _AchievementTile extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           color: unlocked
-              ? const Color(0xFFEBC78B).withOpacity(0.08)
+              ? const Color(0xFFFFC857).withOpacity(0.08)
               : Colors.white.withOpacity(0.03),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: unlocked
-                ? const Color(0xFFEBC78B).withOpacity(0.3)
+                ? const Color(0xFFFFC857).withOpacity(0.3)
                 : Colors.white.withOpacity(0.06),
           ),
           boxShadow: unlocked
-              ? [BoxShadow(color: const Color(0xFFEBC78B).withOpacity(0.1), blurRadius: 12)]
+              ? [BoxShadow(color: const Color(0xFFFFC857).withOpacity(0.1), blurRadius: 12)]
               : [],
         ),
         child: Column(
