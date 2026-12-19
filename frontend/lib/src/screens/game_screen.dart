@@ -1,6 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +9,7 @@ import '../models/match_state.dart';
 import '../services/audio_service.dart';
 import '../state/app_state.dart';
 import '../widgets/arena_card_widget.dart';
+import '../widgets/arena_fx.dart';
 import '../widgets/captures_bar.dart';
 import '../widgets/deal_animation.dart';
 import '../widgets/emote_picker.dart';
@@ -16,6 +17,7 @@ import '../widgets/game_table.dart';
 import '../widgets/match_result_overlay.dart';
 import '../theme.dart';
 import '../widgets/power_suit_picker.dart';
+import '../widgets/rotate_landscape_hint.dart';
 import '../widgets/royal_widgets.dart';
 
 class GameScreen extends StatefulWidget {
@@ -33,6 +35,16 @@ class _GameScreenState extends State<GameScreen> {
   String? _lastTrickLabel;
   String? _lastPowerSuit;
   int _lastTrickCount = 0;
+  int _prevMyTens = 0;
+  int _prevOppTens = 0;
+  int _shakeTrigger = 0;
+  String? _burstLabel;
+  String? _burstSublabel;
+  Color _burstColor = ArenaColors.gold;
+  bool _burstIsTen = false;
+  int _burstSeq = 0;
+  String? _trumpStampSuit;
+  String _trumpStampBy = '';
   bool _waitTimedOut = false;
   int _waitSeconds = 0;
   String? _lastMatchDifficulty;
@@ -52,6 +64,28 @@ class _GameScreenState extends State<GameScreen> {
   bool _highlightLegal = true;
   bool _autoSortHand = true;
   bool _tableTilt3d = false;
+  bool _rotateHintDismissed = false;
+  bool _forceShowRotateHint = false;
+
+  void _toggleOrientationHint(bool currentlyLandscape) {
+    try {
+      SystemChrome.setPreferredOrientations(
+        currentlyLandscape
+            ? const [DeviceOrientation.portraitUp]
+            : const [
+                DeviceOrientation.landscapeLeft,
+                DeviceOrientation.landscapeRight,
+                DeviceOrientation.portraitUp,
+              ],
+      );
+    } catch (_) {}
+    if (!currentlyLandscape) {
+      setState(() {
+        _forceShowRotateHint = true;
+        _rotateHintDismissed = false;
+      });
+    }
+  }
 
   // HUD Banner Alert (Top notification - never covers the cards!)
   String? _bannerAlert;
@@ -163,13 +197,15 @@ class _GameScreenState extends State<GameScreen> {
     // fanned horizontally along the bottom with big readable cards.
     final isCompactGameControls = viewport.width < 400;
     final isShortPhone = viewport.height < 700;
+    final isPortraitPhone = viewport.width < viewport.height && viewport.width < 600;
+    final isLandscapePhone = viewport.width > viewport.height && viewport.height < 520;
 
     // Auto-redirect to login if not logged in
     if (!app.isLoggedIn) {
       if (app.isAuthChecking) {
         return const Scaffold(
-          backgroundColor: Color(0xFF070B13),
-          body: Center(child: CircularProgressIndicator()),
+          backgroundColor: ArenaColors.ink,
+          body: Center(child: CircularProgressIndicator(color: ArenaColors.gold)),
         );
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -178,8 +214,8 @@ class _GameScreenState extends State<GameScreen> {
         }
       });
       return const Scaffold(
-        backgroundColor: Color(0xFF070B13),
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: ArenaColors.ink,
+        body: Center(child: CircularProgressIndicator(color: ArenaColors.gold)),
       );
     }
 
@@ -187,105 +223,74 @@ class _GameScreenState extends State<GameScreen> {
 
     if (match == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF070B13),
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Royal Casino Match Starting Emblem
-                Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x59FFC857),
-                        blurRadius: 30,
-                        spreadRadius: 2,
-                      ),
-                      BoxShadow(
-                        color: Color(0x403FA97C),
-                        blurRadius: 50,
-                        spreadRadius: 5,
-                      ),
-                    ],
-                    border: Border.all(
-                      color: const Color(0x99FFC857),
-                      width: 2,
+        backgroundColor: ArenaColors.ink,
+        body: RoyalBackground(
+          showSuits: true,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const VelvetCrest(size: 132, borderRadius: 28),
+                  const SizedBox(height: 28),
+                  Text(
+                    _waitTimedOut
+                        ? 'Arena is taking longer than expected\nReturning to Lobby…'
+                        : (_waitSeconds >= 18
+                            ? 'Waking up the Arena…\n(First match takes ~20s after idle)'
+                            : (_waitSeconds >= 12
+                                ? 'Dealing cards to Vector, Nova & Cipher…'
+                                : (_waitSeconds >= 6
+                                    ? 'Shuffling the 52-card deck…'
+                                    : 'Entering the Arena…'))),
+                    textAlign: TextAlign.center,
+                    style: ArenaText.ui(
+                      color: ArenaColors.cream,
+                      size: 16,
+                      weight: FontWeight.w600,
+                      height: 1.4,
                     ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    'assets/images/match_starting_emblem.jpg',
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: const Color(0xFF0D3B2E),
-                      child: const Center(
-                        child: Icon(Icons.style_rounded, color: Color(0xFFFFC857), size: 56),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: 190,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        backgroundColor: ArenaColors.gold.withValues(alpha: 0.2),
+                        valueColor: const AlwaysStoppedAnimation<Color>(ArenaColors.gold),
+                        minHeight: 4,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                // Smooth, dynamic match-starting status phrases
-                Text(
-                  _waitTimedOut
-                      ? 'Arena is taking longer than expected\nReturning to Lobby...'
-                      : (_waitSeconds >= 18
-                          ? 'Waking up the Royal Arena...\n(First match takes ~20s after idle)'
-                          : (_waitSeconds >= 12
-                              ? 'Dealing cards to Vector, Nova & Cipher...'
-                              : (_waitSeconds >= 6
-                                  ? 'Shuffling the 52-card deck...'
-                                  : 'Entering the Royal Arena...'))),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                // Elegant luxury loading bar
-                SizedBox(
-                  width: 180,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: const LinearProgressIndicator(
-                      backgroundColor: Color(0x33FFC857),
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFC857)),
-                      minHeight: 4,
+                  const SizedBox(height: 32),
+                  TextButton.icon(
+                    onPressed: () {
+                      app.leaveMatch();
+                      Navigator.pushNamedAndRemoveUntil(context, '/lobby', (r) => false);
+                    },
+                    icon: const Icon(Icons.arrow_back_rounded, color: ArenaColors.creamMuted, size: 18),
+                    label: Text(
+                      'Back to Lobby',
+                      style: ArenaText.ui(color: ArenaColors.creamMuted, size: 14),
                     ),
                   ),
-                ),
-                const SizedBox(height: 32),
-                // Clean Back to Lobby button
-                TextButton.icon(
-                  onPressed: () {
-                    app.leaveMatch();
-                    Navigator.pushNamedAndRemoveUntil(context, '/lobby', (r) => false);
-                  },
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 18),
-                  label: const Text('Back to Lobby', style: TextStyle(color: Colors.white54, fontSize: 14)),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    // A new match id means a fresh table: the victory modal may show
-    // again when this match completes. (Field assignment only — no
-    // setState during build.)
     if (match.id != _lastMatchId) {
       _lastMatchId = match.id;
       _resultDismissed = false;
+      _prevMyTens = app.myTeam == 'A' ? match.captures.a.tens : match.captures.b.tens;
+      _prevOppTens = app.myTeam == 'A' ? match.captures.b.tens : match.captures.a.tens;
+      _burstLabel = null;
+      _trumpStampSuit = null;
     }
 
     // A sticky illegal-tap hint ("Wait — it's not your turn yet.")
@@ -317,23 +322,59 @@ class _GameScreenState extends State<GameScreen> {
     }
     _wasMyTurn = isMyTurnNow;
 
-    // Detect trick winner
+    // Detect trick winner & Ten-capture celebration bursts
+    final curMyTens = app.myTeam == 'A' ? match.captures.a.tens : match.captures.b.tens;
+    final curOppTens = app.myTeam == 'A' ? match.captures.b.tens : match.captures.a.tens;
+    final gainedTen = curMyTens > _prevMyTens;
+    final lostTen = curOppTens > _prevOppTens;
+    final tensDelta = (curMyTens - _prevMyTens) + (curOppTens - _prevOppTens);
+    _prevMyTens = curMyTens;
+    _prevOppTens = curOppTens;
+
     if (match.completedTricksCount > _lastTrickCount) {
       final winner = match.lastTrickWinner;
       if (winner != null) {
         final team = match.lastTrickWinnerTeam;
         final isMyTeam = team == app.myTeam;
-        _lastTrickLabel = 'Last: $winner (${isMyTeam ? "🟢 Your Team" : "🔴 Opponents"})';
+        _lastTrickLabel = 'Last: $winner (${isMyTeam ? "You" : "Opp"})';
       }
-      if (winner != null && _trickWinnerMessage == null) {
+      if (winner != null) {
         final isMyTeam = match.lastTrickWinnerTeam == app.myTeam;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          setState(() => _trickWinnerMessage = isMyTeam
-              ? '🟢 Your Team ($winner) captured the trick!'
-              : '🔴 Opponents ($winner) captured the trick!');
-          AudioService.instance.playTrickWin();
-          AudioService.instance.hapticMedium();
+          setState(() {
+            _trickWinnerMessage = gainedTen
+                ? '+${curMyTens > 0 ? tensDelta : 1} Ten captured by $winner!'
+                : (isMyTeam
+                    ? 'Your Team ($winner) took the trick'
+                    : 'Opponents ($winner) took the trick');
+            _burstSeq++;
+            if (gainedTen) {
+              _burstLabel = tensDelta > 1 ? '+$tensDelta Tens!' : '+1 Ten!';
+              _burstSublabel = '$winner secured it for your team';
+              _burstColor = ArenaColors.gold;
+              _burstIsTen = true;
+              _shakeTrigger++;
+            } else if (lostTen) {
+              _burstLabel = 'Ten Lost';
+              _burstSublabel = '$winner captured a golden 10';
+              _burstColor = ArenaColors.ruby;
+              _burstIsTen = true;
+              _shakeTrigger++;
+            } else {
+              _burstLabel = isMyTeam ? 'Trick Won' : 'Trick Taken';
+              _burstSublabel = winner;
+              _burstColor = isMyTeam ? ArenaColors.emerald : ArenaColors.ruby;
+              _burstIsTen = false;
+            }
+          });
+          if (gainedTen) {
+            AudioService.instance.playPowerSuit();
+            AudioService.instance.hapticHeavy();
+          } else {
+            AudioService.instance.playTrickWin();
+            AudioService.instance.hapticMedium();
+          }
           Future.delayed(const Duration(milliseconds: 2200), () {
             if (mounted) setState(() => _trickWinnerMessage = null);
           });
@@ -348,11 +389,7 @@ class _GameScreenState extends State<GameScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
         app.clearError();
-        // Round 10: sticky, so a server rejection (e.g. a card the
-        // UI wrongly showed as playable) stays visible in plain
-        // words until the player acts — it must never flash past
-        // unnoticed and leave only a hidden error behind.
-        _showBannerAlert(msg, Icons.error_outline_rounded, Colors.redAccent, sticky: true);
+        _showBannerAlert(msg, Icons.error_outline_rounded, ArenaColors.danger, sticky: true);
       });
     }
 
@@ -365,17 +402,26 @@ class _GameScreenState extends State<GameScreen> {
         _showBannerAlert(
           announcement,
           Icons.smart_toy_rounded,
-          const Color(0xFFFFD166),
+          ArenaColors.goldSoft,
         );
       });
     }
 
-    // Detect power suit selection (HUD banner, NOT bottom snackbar)
+    // Detect power suit selection -> dramatic Trump Reveal Stamp + micro-shake
     if (match.powerSuit != null && _lastPowerSuit == null) {
-      final selector = match.players.firstWhere((p) => p.seat == match.firstPlayerSeat, orElse: () => match.players.first).username;
+      final selector = match.players
+          .firstWhere((p) => p.seat == match.firstPlayerSeat, orElse: () => match.players.first)
+          .username;
+      final suit = match.powerSuit!;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _showBannerAlert('$selector declared ${match.powerSuit!.toUpperCase()} as TRUMP!', Icons.flash_on_rounded, const Color(0xFFFFD166));
+        setState(() {
+          _trumpStampSuit = suit;
+          _trumpStampBy = selector;
+          _shakeTrigger++;
+        });
+        AudioService.instance.playPowerSuit();
+        AudioService.instance.hapticMedium();
       });
     }
     _lastPowerSuit = match.powerSuit;
@@ -399,13 +445,17 @@ class _GameScreenState extends State<GameScreen> {
       },
       child: RoyalBackground(
         showSuits: false,
-        backdropAsset: 'assets/images/game_arena_bg.jpg',
+        backdropAsset: ArenaAssets.gameBackdrop,
+        ambientMotion: true,
+        showDiagonalSplit: true,
+        motionIntensity: 0.68,
+        showLightRays: true,
         child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: isShortPhone ? 50 : kToolbarHeight,
+          toolbarHeight: isLandscapePhone ? 40 : (isShortPhone ? 50 : kToolbarHeight),
           leadingWidth: isCompactGameControls ? 82 : 56,
           leading: isCompactGameControls
               ? Padding(
@@ -442,18 +492,18 @@ class _GameScreenState extends State<GameScreen> {
             ),
             decoration: BoxDecoration(
               color: (match.mode == 'ranked'
-                      ? const Color(0xFFFFD166)
+                      ? const Color(0xFFFFB703)
                       : match.mode == 'private'
                           ? const Color(0xFFD4A017)
-                          : const Color(0xFF3FA97C))
+                          : const Color(0xFF00E5C4))
                   .withOpacity(0.12),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: (match.mode == 'ranked'
-                        ? const Color(0xFFFFD166)
+                        ? const Color(0xFFFFB703)
                         : match.mode == 'private'
                             ? const Color(0xFFD4A017)
-                            : const Color(0xFF3FA97C))
+                            : const Color(0xFF00E5C4))
                     .withOpacity(0.35),
                 width: 1.0,
               ),
@@ -466,10 +516,10 @@ class _GameScreenState extends State<GameScreen> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: match.mode == 'ranked'
-                        ? const Color(0xFFFFD166)
+                        ? const Color(0xFFFFB703)
                         : match.mode == 'private'
                             ? const Color(0xFFD4A017)
-                            : const Color(0xFF3FA97C),
+                            : const Color(0xFF00E5C4),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -481,16 +531,28 @@ class _GameScreenState extends State<GameScreen> {
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.2,
                     color: match.mode == 'ranked'
-                        ? const Color(0xFFFFD166)
+                        ? const Color(0xFFFFB703)
                         : match.mode == 'private'
                             ? const Color(0xFFD4A017)
-                            : const Color(0xFF3FA97C),
+                            : const Color(0xFF00E5C4),
                   ),
                 ),
               ],
             ),
           ),
           actions: [
+            if (isPortraitPhone || isLandscapePhone)
+              IconButton(
+                tooltip: isLandscapePhone ? 'Portrait mode' : 'Rotate horizontal for best view',
+                icon: Icon(
+                  isLandscapePhone
+                      ? Icons.stay_current_portrait_rounded
+                      : Icons.screen_rotation_rounded,
+                  color: ArenaColors.emerald,
+                  size: 19,
+                ),
+                onPressed: () => _toggleOrientationHint(isLandscapePhone),
+              ),
             if (isCompactGameControls)
               PopupMenuButton<String>(
                 tooltip: 'Game options',
@@ -514,7 +576,7 @@ class _GameScreenState extends State<GameScreen> {
                     const PopupMenuItem(
                       value: 'restart',
                       child: Row(children: [
-                        Icon(Icons.refresh_rounded, color: Color(0xFFFFD166), size: 18),
+                        Icon(Icons.refresh_rounded, color: Color(0xFFFFB703), size: 18),
                         SizedBox(width: 10),
                         Text('Restart Match'),
                       ]),
@@ -526,7 +588,7 @@ class _GameScreenState extends State<GameScreen> {
                         AudioService.instance.soundEnabled
                             ? Icons.volume_up_rounded
                             : Icons.volume_off_rounded,
-                        color: const Color(0xFF3FA97C),
+                        color: const Color(0xFF00E5C4),
                         size: 18,
                       ),
                       const SizedBox(width: 10),
@@ -547,14 +609,14 @@ class _GameScreenState extends State<GameScreen> {
               if (match.players.any((p) => p.isBot) && match.mode != 'ranked')
                 IconButton(
                   tooltip: 'Restart Match',
-                  icon: const Icon(Icons.refresh_rounded, color: Color(0xFFFFD166), size: 20),
+                  icon: const Icon(Icons.refresh_rounded, color: Color(0xFFFFB703), size: 20),
                   onPressed: () => _confirmRestart(context, app),
                 ),
               IconButton(
                 tooltip: AudioService.instance.soundEnabled ? 'Mute Sound' : 'Unmute Sound',
                 icon: Icon(
                   AudioService.instance.soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                  color: AudioService.instance.soundEnabled ? const Color(0xFF3FA97C) : Colors.white38,
+                  color: AudioService.instance.soundEnabled ? const Color(0xFF00E5C4) : Colors.white38,
                   size: 20,
                 ),
                 onPressed: () {
@@ -590,6 +652,7 @@ class _GameScreenState extends State<GameScreen> {
                     powerSuit: match.powerSuit,
                     trickWinnerMessage: _trickWinnerMessage,
                     lastTrickWinnerLabel: _lastTrickLabel,
+                    compactLandscape: isLandscapePhone,
                     teammateName: match.players
                         .where((p) => (p.seat - app.mySeat + 4) % 4 == 2)
                         .firstOrNull
@@ -614,15 +677,15 @@ class _GameScreenState extends State<GameScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0B3D2E).withOpacity(0.85),
+                          color: const Color(0xFF0F1B2D).withOpacity(0.85),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: const Color(0xFFFFC857), width: 1),
+                              color: const Color(0xFFFF8C1A), width: 1),
                         ),
                         child: const Text(
                           '👑  SELECTING TRUMP SUIT',
                           style: TextStyle(
-                            color: Color(0xFFFFC857),
+                            color: Color(0xFFFF8C1A),
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
@@ -635,22 +698,130 @@ class _GameScreenState extends State<GameScreen> {
                     child: Stack(
                       children: [
                         Positioned.fill(
-                          child: GameTable(
-                            match: match,
-                            mySeat: app.mySeat,
-                            tilt3d: _tableTilt3d,
-                            onPlayerTap: (player) {
-                              if (player.isBot || player.userId == app.userId || player.userId.isEmpty) return;
-                              _showPlayerProfileSheet(context, app, player);
-                            },
+                          child: TableShake(
+                            triggerCount: _shakeTrigger,
+                            amplitude: 5.5,
+                            child: GameTable(
+                              match: match,
+                              mySeat: app.mySeat,
+                              tilt3d: _tableTilt3d,
+                              onPlayerTap: (player) {
+                                if (player.isBot || player.userId == app.userId || player.userId.isEmpty) return;
+                                _showPlayerProfileSheet(context, app, player);
+                              },
+                            ),
                           ),
                         ),
+
+                        // Trick win / Golden Ten capture celebration burst
+                        if (_burstLabel != null)
+                          Positioned.fill(
+                            child: Center(
+                              child: CaptureBurstOverlay(
+                                key: ValueKey('burst-$_burstSeq'),
+                                label: _burstLabel!,
+                                sublabel: _burstSublabel,
+                                accentColor: _burstColor,
+                                isTenCapture: _burstIsTen,
+                                onComplete: () {
+                                  if (mounted) setState(() => _burstLabel = null);
+                                },
+                              ),
+                            ),
+                          ),
+
+                        // Dramatic Trump Reveal crest slam
+                        if (_trumpStampSuit != null)
+                          Positioned.fill(
+                            child: TrumpRevealStamp(
+                              key: ValueKey('trump-$_trumpStampSuit'),
+                              suit: _trumpStampSuit!,
+                              declarerName: _trumpStampBy,
+                              onComplete: () {
+                                if (mounted) setState(() => _trumpStampSuit = null);
+                              },
+                            ),
+                          ),
 
                         // Emote picker (Bottom-Right)
                         Positioned(
                           bottom: 10,
                           right: 12,
                           child: EmotePicker(onEmote: (code) => app.sendEmote(code)),
+                        ),
+
+                        // Alert banner floats cleanly at the TOP of the table area
+                        // (below CapturesBar, NEVER covering the scoreboard or clipping).
+                        Positioned(
+                          top: 6,
+                          left: 12,
+                          right: 12,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 280),
+                            transitionBuilder: (child, animation) => SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0.0, -0.35),
+                                end: Offset.zero,
+                              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+                              child: FadeTransition(opacity: animation, child: child),
+                            ),
+                            child: _bannerAlert == null
+                                ? const SizedBox.shrink(key: ValueKey('empty_banner'))
+                                : Center(
+                                    key: ValueKey(_bannerAlert),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 420),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                        decoration: ShapeDecoration(
+                                          color: ArenaColors.panel.withValues(alpha: 0.96),
+                                          shape: BeveledRectangleBorder(
+                                            borderRadius: BorderRadius.circular(8),
+                                            side: BorderSide(
+                                              color: (_bannerColor ?? ArenaColors.goldSoft).withValues(alpha: 0.85),
+                                              width: 1.4,
+                                            ),
+                                          ),
+                                          shadows: [
+                                            BoxShadow(
+                                              color: (_bannerColor ?? ArenaColors.goldSoft).withValues(alpha: 0.30),
+                                              blurRadius: 16,
+                                            ),
+                                            BoxShadow(
+                                              color: Colors.black.withValues(alpha: 0.6),
+                                              blurRadius: 12,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              _bannerIcon ?? Icons.info_outline_rounded,
+                                              color: _bannerColor ?? ArenaColors.goldSoft,
+                                              size: 17,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Flexible(
+                                              child: Text(
+                                                _bannerAlert!,
+                                                maxLines: 2,
+                                                softWrap: true,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: ArenaText.ui(
+                                                  color: ArenaColors.cream,
+                                                  size: 12,
+                                                  weight: FontWeight.w700,
+                                                  height: 1.2,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                          ),
                         ),
 
                         // Floating emote display
@@ -665,7 +836,7 @@ class _GameScreenState extends State<GameScreen> {
                                 decoration: BoxDecoration(
                                   color: ArenaColors.panel.withOpacity(0.92),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: const Color(0xFF3FA97C).withOpacity(0.4), width: 1.5),
+                                  border: Border.all(color: const Color(0xFF00E5C4).withOpacity(0.4), width: 1.5),
                                   boxShadow: [
                                     BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 14),
                                   ],
@@ -706,161 +877,96 @@ class _GameScreenState extends State<GameScreen> {
                             ),
                     ),
 
-                  // Player Hand Area — Round 3: cards were up to 92px
-                  // wide (~170px tall with padding), which left almost
-                  // no room for the table. Capped at 64px wide (~107px
-                  // tall total) so the oval gets the screen back.
+                  // Player Hand Area — Full-visibility 2-row deck on phones when > 7 cards
+                  // so ALL 13 cards are readable and easy to tap at once without scrolling!
                   Builder(
                     builder: (context) {
                       final sw = MediaQuery.sizeOf(context).width;
                       final sh = MediaQuery.sizeOf(context).height;
-                      var cw = sw < 375
-                          ? 38.0
-                          : sw < 450
-                              ? 42.0
-                              : (sw / 9).clamp(48.0, 72.0);
-                      // Short viewports: shrink the cards so the whole
-                      // hand fits above the bottom edge (Round 5 test:
-                      // the bottom ~20-30% of the hand was clipped).
-                      if (sh < 600) cw = cw.clamp(36.0, 46.0).toDouble();
-                      if (sh < 700) cw = cw.clamp(36.0, 54.0).toDouble();
-                      // Round 8: the hand is the LAST child of the
-                      // Column, so if the fixed children above it
-                      // (app bar + score pill + power-suit picker)
-                      // ever exceed the viewport, the hand is the
-                      // part that gets pushed off the bottom edge.
-                      // Reserve room for those plus a minimum table
-                      // height, and shrink the cards to fit what is
-                      // left — the hand can never be clipped again.
-                      // Round 10: the picker height above must match
-                      // this budget, and the table minimum is smaller
-                      // on short screens so the table still gets room.
+                      final landscapePhone = sw > sh && sh < 520;
+                      final isMobileHand = sw < 520 && !landscapePhone;
+                      final handLen = match.hand.length;
+                      final twoRowMobile = isMobileHand && handLen > 7 && match.phase != 'power-select';
+                      var cw = landscapePhone
+                          ? ((sw - 104) / math.max(handLen, 10)).clamp(44.0, 58.0).toDouble()
+                          : (twoRowMobile
+                              ? ((sw - 20) / 7.7).clamp(40.0, 50.0).toDouble()
+                              : (sw < 360
+                                  ? 50.0
+                                  : sw < 450
+                                      ? 56.0
+                                      : (sw / 10).clamp(58.0, 74.0)));
+                      if (sh < 600 && !landscapePhone) cw = cw.clamp(38.0, 44.0).toDouble();
+                      if (sh < 700 && !twoRowMobile && !landscapePhone) cw = cw.clamp(44.0, 58.0).toDouble();
                       final pickerHeight = match.phase == 'power-select'
-                          ? (sh < 700 ? 144.0 : 160.0)
+                          ? (landscapePhone ? 118.0 : (sh < 700 ? 144.0 : 160.0))
                           : 0.0;
-                      final reserved = 56.0 + 120.0 + pickerHeight +
-                          (sh < 700 ? 80.0 : 100.0);
+                      final turnBarHeight = match.phase == 'playing' ? (landscapePhone ? 24.0 : 28.0) : 0.0;
+                      final rowCount = twoRowMobile ? 2 : 1;
+                      final handBoxHeight = twoRowMobile
+                          ? (cw * 1.428 * 2) + 24
+                          : (cw * 1.428) + (landscapePhone ? 22 : 34);
+                      final reserved = (landscapePhone ? 40.0 : 56.0) +
+                          (landscapePhone ? 42.0 : 114.0) +
+                          pickerHeight +
+                          turnBarHeight +
+                          (landscapePhone ? 118.0 : (sh < 700 ? 78.0 : 96.0));
                       final handBudget =
-                          (sh - reserved).clamp(64.0, 220.0).toDouble();
-                      // Round 10 — the blank power-suit phase: during
-                      // 'power-select' at 506px height, handBudget was
-                      // 70, so the upper bound here was (70-28)/1.428
-                      // ≈ 29.4 — LESS than the 36.0 lower bound — and
-                      // num.clamp throws ArgumentError when lower >
-                      // upper (verified against the Dart SDK). In
-                      // release mode the failed hand subtree becomes a
-                      // light-grey RenderErrorBox (0xF0C0C0C0, sized
-                      // by parent) that eats the Column's remaining
-                      // height and starves the Expanded table to zero
-                      // — exactly the blank grey lower ~45% (only the
-                      // faint background suit glyphs showing) in the
-                      // Round 9 test and Sumit's screenshot. The
-                      // bounds must never invert.
+                          (sh - reserved).clamp(72.0, twoRowMobile ? 260.0 : 236.0).toDouble();
+                      // Round 10 guard: lower bound must never exceed upper bound.
                       final maxCw = math.max(
                         36.0,
-                        (handBudget - 28) / 1.428,
+                        (handBudget - (twoRowMobile ? 24 : 26)) / (1.428 * rowCount),
                       );
                       cw = cw.clamp(36.0, maxCw).toDouble();
-                      return SizedBox(
-                        height: (cw * 1.428) + 28,
-                        child: _showDealAnimation
-                            ? const SizedBox.shrink()
-                            : _HandArea(
-                                app: app,
-                                cardWidth: cw,
-                                autoSort: _autoSortHand,
-                                highlightLegal: _highlightLegal,
-                                onIllegalTap: (reason) => _showBannerAlert(
-                                  reason,
-                                  Icons.info_outline_rounded,
-                                  const Color(0xFFFFD166),
-                                  sticky: true,
-                                ),
-                                onLegalPlay: () {
-                                  if (_bannerSticky) {
-                                    setState(() {
-                                      _bannerAlert = null;
-                                      _bannerSticky = false;
-                                    });
-                                  }
-                                },
-                              ),
+                      final effectiveH = twoRowMobile
+                          ? (cw * 1.428 * 2) + 24
+                          : (cw * 1.428) + (landscapePhone ? 22 : 34);
+                      final isMyTurnNow = match.players.any(
+                        (p) => p.userId == app.userId && p.seat == match.currentTurnSeat,
+                      );
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (match.phase == 'playing')
+                            _TurnPulseStrip(
+                              isMyTurn: isMyTurnNow,
+                              isMobile: false,
+                              handCount: handLen,
+                              powerSuit: match.powerSuit,
+                            ),
+                          SizedBox(
+                            height: math.min(effectiveH, handBoxHeight),
+                            child: _showDealAnimation
+                                ? const SizedBox.shrink()
+                                : _HandArea(
+                                    app: app,
+                                    cardWidth: cw,
+                                    autoSort: _autoSortHand,
+                                    highlightLegal: _highlightLegal,
+                                    isMobile: isMobileHand,
+                                    twoRow: twoRowMobile,
+                                    onIllegalTap: (reason) => _showBannerAlert(
+                                      reason,
+                                      Icons.info_outline_rounded,
+                                      const Color(0xFFFFB703),
+                                      sticky: true,
+                                    ),
+                                    onLegalPlay: () {
+                                      if (_bannerSticky) {
+                                        setState(() {
+                                          _bannerAlert = null;
+                                          _bannerSticky = false;
+                                        });
+                                      }
+                                    },
+                                  ),
+                          ),
+                        ],
                       );
                     },
                   ),
                 ],
-              ),
-
-              // Top HUD Banner Alert — just below the slim score strip
-              // (AppBar ~50 + strip ~44), floating over the table's top
-              // margin, never over the centre cards or the hand.
-              Positioned(
-                top: 52,
-                left: 20,
-                right: 20,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (child, animation) {
-                    return SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0.0, -0.4),
-                        end: Offset.zero,
-                      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-                      child: FadeTransition(
-                        opacity: animation,
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: _bannerAlert == null
-                      ? const SizedBox.shrink(key: ValueKey('empty_banner'))
-                      : Center(
-                          key: ValueKey(_bannerAlert),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: ArenaColors.panel.withOpacity(0.92),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: (_bannerColor ?? const Color(0xFFFFD166)).withOpacity(0.6),
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: (_bannerColor ?? const Color(0xFFFFD166)).withOpacity(0.35),
-                                      blurRadius: 18,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      _bannerIcon ?? Icons.flash_on_rounded,
-                                      color: _bannerColor ?? const Color(0xFFFFD166),
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      _bannerAlert!,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
               ),
 
               // Deal Animation (First time only)
@@ -869,6 +975,24 @@ class _GameScreenState extends State<GameScreen> {
                   child: DealAnimation(
                     onComplete: () {
                       if (mounted) setState(() => _showDealAnimation = false);
+                    },
+                  ),
+                ),
+
+              // Motion graphic inviting portrait mobile users to rotate horizontal
+              if (!_showDealAnimation &&
+                  isPortraitPhone &&
+                  (!_rotateHintDismissed || _forceShowRotateHint) &&
+                  match.phase != 'complete')
+                Positioned.fill(
+                  child: RotateLandscapeHint(
+                    onDismiss: () {
+                      if (mounted) {
+                        setState(() {
+                          _rotateHintDismissed = true;
+                          _forceShowRotateHint = false;
+                        });
+                      }
                     },
                   ),
                 ),
@@ -958,7 +1082,7 @@ class _GameScreenState extends State<GameScreen> {
           side: BorderSide(color: Colors.redAccent.withOpacity(0.3)),
         ),
         title: Row(children: [
-          Icon(isFinished ? Icons.home_rounded : Icons.exit_to_app_rounded, color: isFinished ? const Color(0xFFFFC857) : Colors.redAccent, size: 22),
+          Icon(isFinished ? Icons.home_rounded : Icons.exit_to_app_rounded, color: isFinished ? const Color(0xFFFF8C1A) : Colors.redAccent, size: 22),
           const SizedBox(width: 10),
           Text(isFinished ? 'Back to Lobby?' : 'Leave Match?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ]),
@@ -971,7 +1095,7 @@ class _GameScreenState extends State<GameScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(isFinished ? 'Stay Here' : 'Stay in Game', style: const TextStyle(color: Color(0xFFFFC857), fontWeight: FontWeight.w700)),
+            child: Text(isFinished ? 'Stay Here' : 'Stay in Game', style: const TextStyle(color: Color(0xFFFF8C1A), fontWeight: FontWeight.w700)),
           ),
           // Plain InkWell tap target with an opaque hit area, not
           // an ElevatedButton: quick taps on this button did nothing
@@ -983,7 +1107,7 @@ class _GameScreenState extends State<GameScreen> {
               onTap: () => Navigator.pop(ctx, true),
               child: Ink(
                 decoration: BoxDecoration(
-                  color: isFinished ? const Color(0xFFFFC857) : Colors.redAccent,
+                  color: isFinished ? const Color(0xFFFF8C1A) : Colors.redAccent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
@@ -991,7 +1115,7 @@ class _GameScreenState extends State<GameScreen> {
                   isFinished ? 'Back to Lobby' : 'Leave Match',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    color: isFinished ? const Color(0xFF070B13) : Colors.white,
+                    color: isFinished ? ArenaColors.ink : Colors.white,
                   ),
                 ),
               ),
@@ -1020,10 +1144,10 @@ class _GameScreenState extends State<GameScreen> {
         backgroundColor: ArenaColors.panel,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Color(0xFFFFD166), width: 1.2),
+          side: const BorderSide(color: Color(0xFFFFB703), width: 1.2),
         ),
         title: const Row(children: [
-          Icon(Icons.refresh_rounded, color: Color(0xFFFFD166), size: 22),
+          Icon(Icons.refresh_rounded, color: Color(0xFFFFB703), size: 22),
           SizedBox(width: 10),
           Text('Restart Match?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ]),
@@ -1038,8 +1162,8 @@ class _GameScreenState extends State<GameScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD166),
-              foregroundColor: const Color(0xFF070B13),
+              backgroundColor: const Color(0xFFFFB703),
+              foregroundColor: ArenaColors.ink,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             ),
@@ -1074,7 +1198,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text('Capture Tens Arena Rules', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFD166))),
+            const Text('Capture Tens Arena Rules', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFB703))),
             const SizedBox(height: 14),
             const _QuickRule('🎯', 'Capture the most 10s over 13 tricks! Most 10s wins; tied? Most cards, then most aces.'),
             const _QuickRule('🚫', 'First trick: no Power Suit cards and no 10s.'),
@@ -1103,22 +1227,29 @@ class _GameScreenState extends State<GameScreen> {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFF161F33).withOpacity(0.95),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFD4A017).withOpacity(0.4)),
+              color: ArenaColors.panel.withValues(alpha: 0.96),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: ArenaColors.gold.withValues(alpha: 0.45)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: isTeammate ? const Color(0xFF3FA97C).withOpacity(0.2) : Colors.white10,
+                  backgroundColor: isTeammate ? const Color(0xFF00E5C4).withOpacity(0.2) : Colors.white10,
                   child: Text(
                     player.username.isEmpty ? '?' : player.username[0].toUpperCase(),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: isTeammate ? const Color(0xFF3FA97C) : Colors.white,
+                      color: isTeammate ? const Color(0xFF00E5C4) : Colors.white,
                     ),
                   ),
                 ),
@@ -1137,23 +1268,23 @@ class _GameScreenState extends State<GameScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3FA97C).withOpacity(0.15),
+                      color: const Color(0xFF00E5C4).withOpacity(0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_circle, color: Color(0xFF3FA97C), size: 16),
+                        Icon(Icons.check_circle, color: Color(0xFF00E5C4), size: 16),
                         SizedBox(width: 6),
-                        Text('Already Friends', style: TextStyle(color: Color(0xFF3FA97C), fontWeight: FontWeight.bold)),
+                        Text('Already Friends', style: TextStyle(color: Color(0xFF00E5C4), fontWeight: FontWeight.bold)),
                       ],
                     ),
                   )
                 else
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFFC857),
-                      foregroundColor: const Color(0xFF070B13),
+                      backgroundColor: const Color(0xFFFF8C1A),
+                      foregroundColor: ArenaColors.ink,
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
@@ -1391,6 +1522,8 @@ class _HandArea extends StatelessWidget {
     required this.cardWidth,
     required this.autoSort,
     required this.highlightLegal,
+    this.isMobile = false,
+    this.twoRow = false,
     this.onIllegalTap,
     this.onLegalPlay,
   });
@@ -1399,6 +1532,8 @@ class _HandArea extends StatelessWidget {
   final double cardWidth;
   final bool autoSort;
   final bool highlightLegal;
+  final bool isMobile;
+  final bool twoRow;
   /// Called (with a plain-words reason) when the player taps a card
   /// they cannot play. Previously such taps did nothing at all.
   final void Function(String reason)? onIllegalTap;
@@ -1480,94 +1615,178 @@ class _HandArea extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final aw = constraints.maxWidth - 16;
-        double widthFactor = 1.0;
-        double overlapWidth = cardWidth;
-        if (N > 1) {
-          final maxOverlap = (aw - cardWidth) / (N - 1);
-          // At least 20px of each card stays visible — the corner pip
-          // (rank + suit) needs ~16px, so a card is always readable.
-          overlapWidth = maxOverlap.clamp(20.0, cardWidth);
-          widthFactor = overlapWidth / cardWidth;
-        }
-        // Full row width, including each card's horizontal margin
-        // (3 × scale on each side inside ArenaCardWidget).
-        final rowWidth = N == 0
-            ? 0.0
-            : (N - 1) * overlapWidth + cardWidth + N * 6 * (cardWidth / 70);
-
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          // Round 8: this used to be Center > SingleChildScrollView.
-          // When the row is wider than the viewport, Center centres
-          // it — so it overflows equally on BOTH sides and the
-          // leftmost card sits off-screen with no way to scroll to
-          // it (scroll offset 0 is the left edge). Now the scroll
-          // child's width is max(available, row): when the row fits
-          // it is centred; when it does not, it starts at the left
-          // edge and the leftmost card is always reachable.
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: math.max(aw, rowWidth),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(N, (index) {
-                  final card = hand[index];
-                  final isLegal = match.phase == 'playing'
-                      ? legalIds.contains(card.id)
-                      : true;
-                  // 3D fan arc — shallow, so the outer cards don't
-                  // ride up over the table.
-                  final double fanAngle = N > 1 ? (index - (N - 1) / 2) * 0.015 : 0.0;
-                  final double yOffset = N > 1 ? ((index - (N - 1) / 2).abs() * 1).toDouble() : 0.0;
-
-                  final cardWidget = ArenaCardWidget(
+        if (twoRow && N > 7) {
+          final splitAt = (N + 1) ~/ 2;
+          final topCards = hand.sublist(0, splitAt);
+          final botCards = hand.sublist(splitAt);
+          Widget buildRow(List<ArenaCard> slice) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(slice.length, (i) {
+                final card = slice[i];
+                final isLegal = match.phase == 'playing'
+                    ? legalIds.contains(card.id)
+                    : true;
+                return Align(
+                  key: ValueKey(card.id),
+                  widthFactor: 1.0,
+                  alignment: Alignment.center,
+                  child: ArenaCardWidget(
                     key: ValueKey(card.id),
                     card: card,
                     powerSuit: match.powerSuit,
                     isLegal: highlightLegal ? isLegal : true,
-                    // One tap path for both outcomes: _handleCardTap
-                    // re-checks playability at tap time (Round 8).
                     onPlay: () => _handleCardTap(app, card),
                     onIllegalTap: () => _handleCardTap(app, card),
                     dimmed: !isMyTurn,
                     width: cardWidth,
-                  );
+                  ),
+                );
+              }),
+            );
+          }
 
-                  // Keyed by card id, so a hand rebuild (new state
-                  // arriving exactly as a tap lands) can never reuse
-                  // one card's Element/gesture state for another card.
-                  // Round 12: EVERY card gets the same Align wrapper
-                  // (the last card used to be a bare Transform). The
-                  // old shape change meant the card that became last
-                  // when the hand shrank was unmounted and remounted
-                  // — and a tap in flight on it died silently when
-                  // its gesture recognizer was disposed mid-gesture
-                  // (proven in swallowed_tap_test.dart). The last
-                  // card's Align keeps widthFactor 1.0 so it stays
-                  // fully visible and the row width is unchanged.
-                  Widget wrappedCard = Transform(
-                    key: ValueKey(card.id),
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.001)
-                      ..translate(0.0, yOffset, 0.0)
-                      ..rotateZ(fanAngle),
-                    alignment: Alignment.bottomCenter,
-                    child: cardWidget,
-                  );
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                buildRow(topCards),
+                const SizedBox(height: 8),
+                buildRow(botCards),
+              ],
+            ),
+          );
+        }
 
-                  return Align(
-                    key: ValueKey(card.id),
-                    widthFactor: index < N - 1 ? widthFactor : 1.0,
-                    alignment: Alignment.centerLeft,
-                    child: wrappedCard,
-                  );
-                }),
+        final aw = constraints.maxWidth - 16;
+        double widthFactor = 1.0;
+        double overlapWidth = cardWidth;
+        final double minStrip = isMobile ? 38.0 : 28.0;
+        if (N > 1) {
+          final maxOverlap = (aw - cardWidth) / (N - 1);
+          // On mobile keep >= 38px of each card visible so ranks, suits, and
+          // thumb tap targets are big, bold, and unmistakable. Overflowing
+          // hands smoothly scroll left-to-right starting at the leftmost card.
+          overlapWidth = maxOverlap.clamp(minStrip, cardWidth);
+          widthFactor = overlapWidth / cardWidth;
+        }
+        final rowWidth = N == 0
+            ? 0.0
+            : (N - 1) * overlapWidth + cardWidth + N * 6 * (cardWidth / 70);
+        final overflows = rowWidth > aw + 6;
+
+        return Stack(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: math.max(aw, rowWidth),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(N, (index) {
+                      final card = hand[index];
+                      final isLegal = match.phase == 'playing'
+                          ? legalIds.contains(card.id)
+                          : true;
+                      final double fanAngle = N > 1
+                          ? (index - (N - 1) / 2) * (isMobile ? 0.008 : 0.015)
+                          : 0.0;
+                      final double yOffset = N > 1
+                          ? ((index - (N - 1) / 2).abs() * (isMobile ? 0.6 : 1.0)).toDouble()
+                          : 0.0;
+
+                      final cardWidget = ArenaCardWidget(
+                        key: ValueKey(card.id),
+                        card: card,
+                        powerSuit: match.powerSuit,
+                        isLegal: highlightLegal ? isLegal : true,
+                        onPlay: () => _handleCardTap(app, card),
+                        onIllegalTap: () => _handleCardTap(app, card),
+                        dimmed: !isMyTurn,
+                        width: cardWidth,
+                      );
+
+                      // Keyed uniformly by card id across ALL cards (Round 12 invariant).
+                      Widget wrappedCard = Transform(
+                        key: ValueKey(card.id),
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.001)
+                          ..translate(0.0, yOffset, 0.0)
+                          ..rotateZ(fanAngle),
+                        alignment: Alignment.bottomCenter,
+                        child: cardWidget,
+                      );
+
+                      return Align(
+                        key: ValueKey(card.id),
+                        widthFactor: index < N - 1 ? widthFactor : 1.0,
+                        alignment: Alignment.centerLeft,
+                        child: wrappedCard,
+                      );
+                    }),
+                  ),
+                ),
               ),
             ),
-          ),
+            if (overflows) ...[
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 18,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          ArenaColors.ink.withValues(alpha: 0.72),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: 24,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerRight,
+                        end: Alignment.centerLeft,
+                        colors: [
+                          ArenaColors.ink.withValues(alpha: 0.78),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                    child: const Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: 2),
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: ArenaColors.emerald,
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         );
       },
     );
@@ -1584,4 +1803,139 @@ String _emoteEmoji(String code) {
     'angry': '😤 Urgh!',
   };
   return map[code] ?? code;
+}
+
+/// Animated kinetic turn indicator strip above the player hand.
+/// Gives immediate visual feedback when it's your turn to tap a card
+/// and subtly tells mobile players to swipe when holding many cards.
+class _TurnPulseStrip extends StatefulWidget {
+  const _TurnPulseStrip({
+    required this.isMyTurn,
+    required this.isMobile,
+    required this.handCount,
+    this.powerSuit,
+  });
+
+  final bool isMyTurn;
+  final bool isMobile;
+  final int handCount;
+  final String? powerSuit;
+
+  @override
+  State<_TurnPulseStrip> createState() => _TurnPulseStripState();
+}
+
+class _TurnPulseStripState extends State<_TurnPulseStrip>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = widget.isMyTurn;
+    final showSwipe = widget.isMobile && widget.handCount >= 7;
+
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, _) {
+        final glow = Curves.easeInOut.transform(_pulse.value);
+        final accent = active ? ArenaColors.emerald : ArenaColors.creamMuted;
+        return Container(
+          height: 26,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Transform(
+                transform: Matrix4.skewX(-0.2),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: active
+                        ? ArenaColors.emerald.withValues(alpha: 0.16 + 0.14 * glow)
+                        : ArenaColors.panel.withValues(alpha: 0.72),
+                    border: Border.all(
+                      color: active
+                          ? ArenaColors.emerald.withValues(alpha: 0.65 + 0.35 * glow)
+                          : ArenaColors.cream.withValues(alpha: 0.16),
+                      width: 1.1,
+                    ),
+                    boxShadow: [
+                      if (active)
+                        BoxShadow(
+                          color: ArenaColors.emerald.withValues(alpha: 0.25 + 0.25 * glow),
+                          blurRadius: 12 + 6 * glow,
+                        ),
+                    ],
+                  ),
+                  child: Transform(
+                    transform: Matrix4.skewX(0.2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            shape: BoxShape.circle,
+                            boxShadow: active
+                                ? [
+                                    BoxShadow(
+                                      color: ArenaColors.emerald,
+                                      blurRadius: 6 + 4 * glow,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          active ? 'YOUR TURN · TAP A CARD' : 'WAITING FOR TURN',
+                          style: ArenaText.display(
+                            size: 13.5,
+                            weight: FontWeight.w900,
+                            letterSpacing: 1.1,
+                            color: active ? ArenaColors.emerald : ArenaColors.creamMuted,
+                            fontStyle: FontStyle.italic,
+                            height: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (showSwipe) ...[
+                const SizedBox(width: 10),
+                Text(
+                  'SWIPE ↔',
+                  style: ArenaText.ui(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: ArenaColors.goldSoft.withValues(alpha: 0.65 + 0.3 * glow),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

@@ -3,10 +3,10 @@
     "short_name": "Capture Tens",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#070B13",
-    "theme_color": "#070B13",
+    "background_color": "#07090F",
+    "theme_color": "#07090F",
     "description": "Capture Tens Arena — a 4-player 2v2 trick-taking card game. Capture the most 10s.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

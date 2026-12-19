@@ -178,25 +178,65 @@ class _ChooseUsernameFormState extends State<ChooseUsernameForm> {
           constraints: const BoxConstraints(maxWidth: 420),
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: ArenaColors.panel,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: ArenaColors.gold.withValues(alpha: 0.5), width: 1.5),
-            boxShadow: const [
-              BoxShadow(color: Colors.black54, blurRadius: 24, spreadRadius: 2),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                ArenaColors.panelElevated.withValues(alpha: 0.94),
+                ArenaColors.panel.withValues(alpha: 0.96),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: ArenaColors.gold.withValues(alpha: 0.48),
+              width: 1.4,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: ArenaColors.gold.withValues(alpha: 0.12),
+                blurRadius: 28,
+              ),
+              const BoxShadow(
+                color: Colors.black54,
+                blurRadius: 28,
+                offset: Offset(0, 12),
+              ),
             ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Choose your username',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    ArenaAssets.crestEmblem,
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.shield_rounded,
+                      size: 48,
+                      color: ArenaColors.gold,
+                    ),
+                  ),
                 ),
-                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 14),
+              ShaderMask(
+                shaderCallback: (bounds) =>
+                    ArenaColors.goldGradient.createShader(bounds),
+                child: Text(
+                  'Choose your username',
+                  style: ArenaText.display(
+                    color: Colors.white,
+                    size: 22,
+                    weight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
               const SizedBox(height: 8),
               Text(

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../services/auth_service.dart' show GoogleSwitchResult;
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/ambient_motion.dart';
 import '../widgets/arena_loading.dart';
 import '../widgets/hero_card_fan.dart';
 import '../widgets/royal_widgets.dart';
@@ -37,11 +38,11 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
-    _pulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))..repeat(reverse: true);
+    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 580));
+    _pulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat(reverse: true);
 
     _fadeCtrl.forward();
-    Future.delayed(const Duration(milliseconds: 600), () {
+    Future.delayed(const Duration(milliseconds: 180), () {
       if (mounted) setState(() => _buttonsVisible = true);
     });
   }
@@ -67,7 +68,12 @@ class _LoginScreenState extends State<LoginScreen>
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Session expired. Please sign in again.'), backgroundColor: Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Session expired. Please sign in again.'),
+            backgroundColor: ArenaColors.danger,
+          ),
+        );
         await app.auth.clearSession();
         app.cachedUsername = null;
       }
@@ -81,20 +87,6 @@ class _LoginScreenState extends State<LoginScreen>
     }
   }
 
-  /// PR-A (G3): forget the cached Google account and re-render the GIS
-  /// button, so the player can pick a different Google account instead of
-  /// being silently signed into the one the browser last picked.
-  ///
-  /// Round 3: the tap is acknowledged at once ("Signing out of Google…")
-  /// and the whole switch is bounded — sign-out is capped at 5s per call
-  /// and the chooser prompt at 15s — so the link can never look dead for
-  /// a minute again (Round 2's 60s silent wait failed live on 3 taps).
-  /// The outcome is always said in plain words: an account means the
-  /// confirm dialog follows; suppressed means tap the Google button;
-  /// timed out means reload the page — a hung prompt wedges the plugin's
-  /// method queue until reload, so no later Google call can succeed.
-  /// Never signs out on mount. A repeat tap while a switch is running is
-  /// ignored.
   bool _switchingGoogle = false;
 
   Future<void> _switchGoogleAccount() async {
@@ -120,8 +112,6 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _googleButtonKey++);
     switch (result) {
       case GoogleSwitchResult.picked:
-        // The confirm dialog follows via the credential stream; hide the
-        // "Signing out…" note so it does not sit behind the dialog.
         messenger.hideCurrentSnackBar();
       case GoogleSwitchResult.suppressed:
         messenger
@@ -148,9 +138,6 @@ class _LoginScreenState extends State<LoginScreen>
     }
   }
 
-  /// Shows the "waking up the server" hint after ~6s of waiting. Shared by
-  /// the guest and Google paths (PR-A G6): the Render free tier can take
-  /// ~25-30s to wake for either one.
   void _startSlowHintTimer() {
     Future.delayed(const Duration(seconds: 6), () {
       if (mounted && _loading) setState(() => _showSlowHint = true);
@@ -167,7 +154,6 @@ class _LoginScreenState extends State<LoginScreen>
     try {
       await app.bootGuest();
       if (mounted) {
-        // New accounts need a username before entering the lobby.
         if (app.hasChosenUsername != true) {
           Navigator.pushReplacementNamed(context, '/choose-username');
         } else {
@@ -175,7 +161,14 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login failed: $e'), backgroundColor: Colors.redAccent));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Login failed: $e'),
+            backgroundColor: ArenaColors.danger,
+          ),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -209,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen>
           ..showSnackBar(
             SnackBar(
               content: Text(_friendlyGoogleError(e)),
-              backgroundColor: Colors.redAccent,
+              backgroundColor: ArenaColors.danger,
               duration: const Duration(seconds: 4),
             ),
           );
@@ -230,6 +223,7 @@ class _LoginScreenState extends State<LoginScreen>
     final hasCached = app.hasCachedSession;
 
     return Scaffold(
+      backgroundColor: ArenaColors.ink,
       body: MouseRegion(
         onHover: (event) {
           final size = MediaQuery.of(context).size;
@@ -248,16 +242,45 @@ class _LoginScreenState extends State<LoginScreen>
         },
         child: Stack(
           children: [
-            // Royal Casino felt background — deep green felt,
-            // soft gold light from above, faint suit glyphs.
-            const Positioned.fill(child: RoyalBackground(child: SizedBox.shrink())),
-            // Main content
+            // Full-bleed diagonal split-screen esports battle backdrop
+            Positioned.fill(
+              child: RoyalBackground(
+                backdropAsset: ArenaAssets.loadingBackdrop,
+                showDiagonalSplit: true,
+                motionIntensity: 1.05,
+                showLightRays: true,
+                mouseParallax: Offset(_mouseX, _mouseY),
+                child: const SizedBox.shrink(),
+              ),
+            ),
+            // Oversized bleeding kinetic `10` graphic watermark behind hero
+            const Positioned.fill(
+              child: KineticWatermarkTen(
+                text: '10',
+                alignment: Alignment(-0.98, 0.15),
+                fontSize: 430,
+                angle: -0.14,
+                color: ArenaColors.gold,
+                opacity: 0.075,
+              ),
+            ),
+            const Positioned.fill(
+              child: KineticWatermarkTen(
+                text: '2V2',
+                alignment: Alignment(1.06, -0.82),
+                fontSize: 210,
+                angle: -0.10,
+                color: ArenaColors.emerald,
+                opacity: 0.055,
+              ),
+            ),
+            // Main responsive asymmetric content
             Positioned.fill(
               child: RepaintBoundary(
                 child: TweenAnimationBuilder<Offset>(
                   tween: Tween<Offset>(
                     begin: Offset.zero,
-                    end: Offset(_mouseX * 5, _mouseY * 5),
+                    end: Offset(_mouseX * 6, _mouseY * 4),
                   ),
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
@@ -267,224 +290,318 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                   child: SafeArea(
                     child: FadeTransition(
-                      opacity: CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut),
+                      opacity: CurvedAnimation(
+                        parent: _fadeCtrl,
+                        curve: Curves.easeOut,
+                      ),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          return Center(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 420),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(height: 12),
+                          final isWide = constraints.maxWidth >= 780;
+                          final isShort = constraints.maxHeight < 740;
 
-                                    // Title — gold-foil luxury marquee
-                                    ShaderMask(
-                                      shaderCallback: (bounds) => const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Color(0xFFFFF2C2),
-                                          Color(0xFFFFD166),
-                                          Color(0xFFFFC857),
-                                          Color(0xFFD4A017),
-                                        ],
-                                      ).createShader(bounds),
-                                      child: const Text(
-                                        'CAPTURE TENS ARENA',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: 4.0,
-                                          color: Colors.white,
-                                          height: 1.1,
-                                        ),
-                                      ),
+                          final brandWing = Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: isWide
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.center,
+                            children: [
+                              // Skewed LIVE season badge
+                              Transform(
+                                transform: Matrix4.skewX(-0.22),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: ArenaColors.gold
+                                        .withValues(alpha: 0.16),
+                                    border: Border.all(
+                                      color: ArenaColors.gold
+                                          .withValues(alpha: 0.85),
+                                      width: 1.2,
                                     ),
-                                    const SizedBox(height: 8),
-                                    Row(
+                                  ),
+                                  child: Transform(
+                                    transform: Matrix4.skewX(0.22),
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Container(
-                                          width: 48,
-                                          height: 1,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                Colors.transparent,
-                                                ArenaColors.gold.withOpacity(0.65),
-                                              ],
-                                            ),
-                                          ),
+                                          width: 7,
+                                          height: 7,
+                                          color: ArenaColors.emerald,
                                         ),
-                                        const Padding(
-                                          padding: EdgeInsets.symmetric(horizontal: 8),
-                                          child: Text(
-                                            '♦',
-                                            style: TextStyle(
-                                              color: Color(0xFFFFD166),
-                                              fontSize: 11,
-                                              shadows: [
-                                                Shadow(color: Color(0x88FFD166), blurRadius: 6),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 48,
-                                          height: 1,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                ArenaColors.gold.withOpacity(0.65),
-                                                Colors.transparent,
-                                              ],
-                                            ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'SEASON 1 · 2V2 TRICK-TAKING ARENA',
+                                          style: ArenaText.ui(
+                                            size: 10.5,
+                                            weight: FontWeight.w700,
+                                            letterSpacing: 1.1,
+                                            color: ArenaColors.goldHighlight,
+                                            height: 1.0,
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'CAPTURE THE MOST 10s · WIN THE TABLE',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.5,
-                                        color: Color(0xFFD6C8A1),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 16),
-
-                                    // 3D Luxury Royal Hero Emblem (Golden 10 & Royal Court)
-                                    _buildHeroEmblem(),
-                                    const SizedBox(height: 14),
-
-                                    // Card suits strip with dividers
-                                    _buildSuitStrip(),
-                                    const SizedBox(height: 24),
-
-                                    // Buttons — VIP Arena Plaque
-                                    AnimatedOpacity(
-                                      opacity: _buttonsVisible ? 1.0 : 0.0,
-                                      duration: const Duration(milliseconds: 700),
-                                      child: AnimatedSlide(
-                                        offset: _buttonsVisible ? Offset.zero : const Offset(0, 0.2),
-                                        duration: const Duration(milliseconds: 700),
-                                        curve: Curves.easeOutCubic,
-                                        child: RoyalPanel(
-                                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              // Live salon status pill
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: ArenaColors.emerald.withOpacity(0.15),
-                                                  borderRadius: BorderRadius.circular(16),
-                                                  border: Border.all(
-                                                    color: ArenaColors.emerald.withOpacity(0.35),
-                                                    width: 1,
-                                                  ),
-                                                ),
-                                                child: Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                      width: 6,
-                                                      height: 6,
-                                                      decoration: const BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                        color: Color(0xFF34D399),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: Color(0xFF34D399),
-                                                            blurRadius: 6,
-                                                            spreadRadius: 1,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    const Text(
-                                                      'ARENA SALON ACTIVE',
-                                                      style: TextStyle(
-                                                        fontSize: 10,
-                                                        fontWeight: FontWeight.w800,
-                                                        letterSpacing: 1.0,
-                                                        color: Color(0xFF6EE7B7),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(height: 12),
-                                              ShaderMask(
-                                                shaderCallback: (bounds) => const LinearGradient(
-                                                  begin: Alignment.topCenter,
-                                                  end: Alignment.bottomCenter,
-                                                  colors: [
-                                                    Color(0xFFFFF2C2),
-                                                    Color(0xFFFFD166),
-                                                    Color(0xFFFFC857),
-                                                    Color(0xFFD4A017),
-                                                  ],
-                                                ).createShader(bounds),
-                                                child: Text(
-                                                  hasCached ? 'WELCOME BACK' : 'ENTER THE ARENA',
-                                                  style: const TextStyle(
-                                                    fontSize: 22,
-                                                    fontWeight: FontWeight.w900,
-                                                    letterSpacing: 2.2,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              const Text(
-                                                'High-Stakes 2v2 Card Combat · 4 Players / Table',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.white60,
-                                                  fontWeight: FontWeight.w500,
-                                                  letterSpacing: 0.3,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 18),
-                                              _buildButtons(hasCached, app),
-                                            ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: isShort ? 10 : 14),
+                              // Massive italic condensed esports headline
+                              isWide
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ShaderMask(
+                                          shaderCallback: (bounds) =>
+                                              ArenaColors.goldGradient
+                                                  .createShader(bounds),
+                                          child: Text(
+                                            'CAPTURE\nTENS ARENA ',
+                                            style: ArenaText.display(
+                                              size: isShort ? 50 : 62,
+                                              weight: FontWeight.w900,
+                                              color: Colors.white,
+                                              height: 0.88,
+                                              letterSpacing: 1.6,
+                                              fontStyle: FontStyle.italic,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 24),
-
-                                    Text(
-                                      'v1.0  ·  Strategy • Teamwork • Tens',
-                                      style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.20), letterSpacing: 1.2),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    TextButton.icon(
-                                      onPressed: () => Navigator.pushNamed(context, '/tutorial'),
-                                      icon: const Icon(Icons.menu_book_rounded, size: 16, color: ArenaColors.gold),
-                                      label: const Text(
-                                        'How to Play',
-                                        style: TextStyle(
-                                          color: ArenaColors.goldSoft,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.5,
+                                        const SizedBox(height: 10),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Transform(
+                                              transform: Matrix4.skewX(-0.35),
+                                              child: Container(
+                                                width: 58,
+                                                height: 4,
+                                                color: ArenaColors.gold,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Transform(
+                                              transform: Matrix4.skewX(-0.35),
+                                              child: Container(
+                                                width: 22,
+                                                height: 4,
+                                                color: ArenaColors.emerald,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Transform(
+                                              transform: Matrix4.skewX(-0.35),
+                                              child: Container(
+                                                width: 10,
+                                                height: 4,
+                                                color: ArenaColors.ruby,
+                                              ),
+                                            ),
+                                          ],
                                         ),
+                                      ],
+                                    )
+                                  : RoyalTitle(
+                                      'Capture Tens Arena',
+                                      fontSize: isShort ? 34 : 40,
+                                      letterSpacing: 1.4,
+                                      subtitle:
+                                          'Capture all four tens · 13 fast tricks',
+                                    ),
+                              SizedBox(height: isShort ? 10 : 14),
+                              // Skewed 4-Tens hunter tags
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                alignment: isWide
+                                    ? WrapAlignment.start
+                                    : WrapAlignment.center,
+                                children: const [
+                                  _HunterTag(suit: '♠', accent: ArenaColors.gold),
+                                  _HunterTag(suit: '♥', accent: ArenaColors.ruby),
+                                  _HunterTag(suit: '♦', accent: ArenaColors.ruby),
+                                  _HunterTag(suit: '♣', accent: ArenaColors.emerald),
+                                ],
+                              ),
+                              SizedBox(height: isShort ? 6 : 12),
+                              // Oversized hero card fan breaking toward the diagonal seam
+                              Center(
+                                child: SizedBox(
+                                  width: isWide ? 400 : (isShort ? 265 : 310),
+                                  child: HeroCardFan(pulse: _pulseCtrl),
+                                ),
+                              ),
+                            ],
+                          );
+
+                          final authDeck = AnimatedOpacity(
+                            opacity: _buttonsVisible ? 1.0 : 0.0,
+                            duration: const Duration(milliseconds: 560),
+                            child: AnimatedSlide(
+                              offset: _buttonsVisible
+                                  ? Offset.zero
+                                  : const Offset(0, 0.12),
+                              duration: const Duration(milliseconds: 560),
+                              curve: Curves.easeOutCubic,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 400),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    RoyalPanel(
+                                      borderRadius: 14,
+                                      accentColor: ArenaColors.gold,
+                                      padding: EdgeInsets.fromLTRB(
+                                          24, isWide ? 24 : 18, 24, isWide ? 18 : 14),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          VelvetCrest(
+                                            size: isWide ? 82 : 66,
+                                            borderRadius: 12,
+                                            pulse: _pulseCtrl,
+                                          ),
+                                          const SizedBox(height: 14),
+                                          ShaderMask(
+                                            shaderCallback: (bounds) =>
+                                                ArenaColors.goldGradient
+                                                    .createShader(bounds),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 10),
+                                              child: Text(
+                                                (hasCached
+                                                        ? 'Welcome Back'
+                                                        : 'Enter the Arena')
+                                                    .toUpperCase(),
+                                                textAlign: TextAlign.center,
+                                                style: ArenaText.display(
+                                                  size: 28,
+                                                  weight: FontWeight.w900,
+                                                  letterSpacing: 1.4,
+                                                  color: Colors.white,
+                                                  fontStyle: FontStyle.italic,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '4-player 2v2 · 13 fast tricks · zero downtime',
+                                            textAlign: TextAlign.center,
+                                            style: ArenaText.ui(
+                                              size: 12.5,
+                                              color: ArenaColors.creamMuted,
+                                              weight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 20),
+                                          _buildButtons(hasCached, app),
+                                        ],
                                       ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: () => Navigator.pushNamed(
+                                              context, '/tutorial'),
+                                          icon: const Icon(
+                                            Icons.menu_book_rounded,
+                                            size: 16,
+                                            color: ArenaColors.emerald,
+                                          ),
+                                          label: Padding(
+                                            padding: const EdgeInsets.only(right: 4),
+                                            child: Text(
+                                              'HOW TO PLAY',
+                                              style: ArenaText.display(
+                                                color: ArenaColors.emerald,
+                                                weight: FontWeight.w800,
+                                                size: 15,
+                                                letterSpacing: 1.0,
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 1,
+                                          height: 14,
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          color: ArenaColors.cream
+                                              .withValues(alpha: 0.2),
+                                        ),
+                                        Text(
+                                          'V1.0',
+                                          style: ArenaText.ui(
+                                            size: 11,
+                                            color: ArenaColors.creamMuted
+                                                .withValues(alpha: 0.55),
+                                            weight: FontWeight.w700,
+                                            letterSpacing: 1.2,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
+                              ),
+                            ),
+                          );
+
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 16,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: (constraints.maxHeight - 32)
+                                    .clamp(0.0, double.infinity),
+                              ),
+                              child: Center(
+                                child: isWide
+                                    ? ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                            maxWidth: 1080),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Expanded(
+                                              flex: 11,
+                                              child: brandWing,
+                                            ),
+                                            const SizedBox(width: 36),
+                                            Flexible(
+                                              flex: 9,
+                                              child: Center(child: authDeck),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    : ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                            maxWidth: 420),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            brandWing,
+                                            SizedBox(height: isShort ? 8 : 12),
+                                            authDeck,
+                                          ],
+                                        ),
+                                      ),
                               ),
                             ),
                           );
@@ -496,9 +613,6 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ),
 
-            // Full-screen branded loading while signing in. Previously
-            // only the button itself showed a small spinner + "Connecting…"
-            // while the guest backend woke up (~25s), which looked stuck.
             if (_loading)
               Positioned.fill(
                 child: ArenaLoading(
@@ -514,113 +628,6 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildHeroEmblem() {
-    return AnimatedBuilder(
-      animation: _pulseCtrl,
-      builder: (context, _) {
-        final p = Curves.easeInOut.transform(_pulseCtrl.value);
-        return Transform.scale(
-          scale: 1.0 + 0.025 * p,
-          child: Container(
-            width: 190,
-            height: 190,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: Color.lerp(
-                  const Color(0xFFD4A017),
-                  const Color(0xFFFFE9A8),
-                  p,
-                )!.withOpacity(0.85),
-                width: 2.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFFD166).withOpacity(0.32 + 0.18 * p),
-                  blurRadius: 30 + 16 * p,
-                  spreadRadius: 2 + 3 * p,
-                ),
-                const BoxShadow(
-                  color: Color(0xFF0F3827),
-                  blurRadius: 40,
-                  spreadRadius: 8,
-                ),
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.75),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/images/capture_tens_hero_emblem.jpg',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => HeroCardFan(pulse: _pulseCtrl),
-                ),
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.15 + 0.10 * p),
-                        width: 1,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSuitStrip() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.25),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: ArenaColors.gold.withOpacity(0.25),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _SuitIcon('♠', const Color(0xFFE2E8F0)),
-          _diamondDot(),
-          _SuitIcon('♥', const Color(0xFFEF4444)),
-          _diamondDot(),
-          _SuitIcon('♣', const Color(0xFFE2E8F0)),
-          _diamondDot(),
-          _SuitIcon('♦', const Color(0xFFEF4444)),
-        ],
-      ),
-    );
-  }
-
-  Widget _diamondDot() => const Padding(
-    padding: EdgeInsets.symmetric(horizontal: 10),
-    child: Text('♦', style: TextStyle(fontSize: 8, color: Color(0x66FFD166))),
-  );
-
-  Widget _SuitIcon(String s, Color c) => Text(
-    s,
-    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: c.withOpacity(0.85)),
-  );
-
-  /// Plain-words version of a Google sign-in failure. The raw SDK
-  /// errors ("Bad state: Future already completed") mean nothing to a
-  /// player, and a stale one used to sit on screen as a red banner
-  /// even for guest play. A failed sign-in must never block guest play.
   String _friendlyGoogleError(Object e) {
     final msg = e.toString();
     if (msg.contains('Future already completed') || msg.contains('Bad state')) {
@@ -632,9 +639,6 @@ class _LoginScreenState extends State<LoginScreen>
     if (msg.contains('network') || msg.contains('Failed to fetch')) {
       return 'Could not reach Google. Check your connection and try again.';
     }
-    // PR-A (G4): backend failures, told apart by status / machine code.
-    // The backend returns a `code` (token_expired / invalid_audience /
-    // invalid_token) with its 401s, and the message carries the status.
     if (msg.contains('500') || msg.contains('not configured')) {
       return "Google login isn't set up on the server yet — please play as a guest.";
     }
@@ -647,15 +651,9 @@ class _LoginScreenState extends State<LoginScreen>
     if (msg.contains('TimeoutException')) {
       return 'The server is waking up — try again in a few seconds.';
     }
-    // Round 3: the GIS prompt was suppressed or dismissed (FedCM
-    // cooldown, or no Google session in the browser) — the rendered GIS
-    // button's popup flow is offered instead, so point the player at it.
     if (msg.contains('prompt suppressed')) {
-      return "Tap the official Google button below to sign in, or play as guest.";
+      return 'Tap the official Google button below to sign in, or play as guest.';
     }
-    // Round 2, bug 2: the Google popup closed without a credential
-    // (e.g. Google's Error 400 page). The plugin never reports the
-    // underlying error, so this is the only signal the attempt failed.
     if (msg.contains('did not complete')) {
       return "Google sign-in didn't work — try again or play as a guest.";
     }
@@ -665,14 +663,9 @@ class _LoginScreenState extends State<LoginScreen>
   Widget _buildGoogleButton(AppState app, {bool compact = false}) {
     if (kIsWeb) {
       return google_web.GoogleSignInWebButton(
-        // Remounted after "Use a different Google account" so the GIS
-        // button renders fresh (PR-A G3).
         key: ValueKey('google-$_googleButtonKey'),
         googleSignIn: app.auth.googleSignIn,
         compact: compact,
-        // Round 3: one handler for both the dialog's switch button and
-        // the standalone link — it signs out, re-offers the chooser and
-        // says the outcome in plain words.
         onSwitchAccount: _switchGoogleAccount,
         onIdToken: (idToken, username) async {
           setState(() {
@@ -705,7 +698,7 @@ class _LoginScreenState extends State<LoginScreen>
             ..showSnackBar(
               SnackBar(
                 content: Text(_friendlyGoogleError(error)),
-                backgroundColor: Colors.redAccent,
+                backgroundColor: ArenaColors.danger,
                 duration: const Duration(seconds: 4),
               ),
             );
@@ -722,18 +715,19 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  /// PR-A (G3): lets the player pick a different Google account than the
-  /// one the browser would otherwise auto-select. Signs the cached Google
-  /// account out and re-renders the GIS button; never signs out on mount.
   Widget _buildSwitchGoogleAccountButton() {
     return TextButton(
       onPressed: _switchingGoogle ? null : _switchGoogleAccount,
       style: TextButton.styleFrom(
-        foregroundColor: ArenaColors.goldSoft.withOpacity(0.85),
+        foregroundColor: ArenaColors.goldSoft.withValues(alpha: 0.88),
       ),
-      child: const Text(
+      child: Text(
         'Use a different Google account',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        style: ArenaText.ui(
+          size: 12,
+          weight: FontWeight.w600,
+          color: ArenaColors.goldSoft.withValues(alpha: 0.88),
+        ),
       ),
     );
   }
@@ -747,17 +741,17 @@ class _LoginScreenState extends State<LoginScreen>
             labelWidget: RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.4,
+                style: ArenaText.display(
+                  size: 18,
+                  weight: FontWeight.w900,
+                  letterSpacing: 1.0,
                   color: ArenaColors.ink,
+                  fontStyle: FontStyle.italic,
                 ),
                 children: [
-                  const TextSpan(text: 'Continue as  '),
+                  const TextSpan(text: 'CONTINUE AS  '),
                   TextSpan(
-                    text: app.cachedUsername,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    text: (app.cachedUsername ?? '').toUpperCase(),
                   ),
                 ],
               ),
@@ -788,7 +782,6 @@ class _LoginScreenState extends State<LoginScreen>
       ]);
     }
     return Column(children: [
-      // Primary radiant gold Guest CTA button
       GlowPulse(
         child: RoyalGoldButton(
           label: 'Play as Guest',
@@ -798,8 +791,7 @@ class _LoginScreenState extends State<LoginScreen>
           primary: true,
         ),
       ),
-      const SizedBox(height: 14),
-      // Elegant Divider
+      const SizedBox(height: 16),
       Row(
         children: [
           Expanded(
@@ -807,7 +799,10 @@ class _LoginScreenState extends State<LoginScreen>
               height: 1,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.transparent, Colors.white.withOpacity(0.18)],
+                  colors: [
+                    Colors.transparent,
+                    ArenaColors.emerald.withValues(alpha: 0.45),
+                  ],
                 ),
               ),
             ),
@@ -816,11 +811,11 @@ class _LoginScreenState extends State<LoginScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               'OR SIGN IN WITH',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
+              style: ArenaText.ui(
+                size: 10,
+                weight: FontWeight.w700,
                 letterSpacing: 1.4,
-                color: Colors.white.withOpacity(0.40),
+                color: ArenaColors.creamMuted.withValues(alpha: 0.72),
               ),
             ),
           ),
@@ -829,17 +824,63 @@ class _LoginScreenState extends State<LoginScreen>
               height: 1,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.white.withOpacity(0.18), Colors.transparent],
+                  colors: [
+                    ArenaColors.gold.withValues(alpha: 0.45),
+                    Colors.transparent,
+                  ],
                 ),
               ),
             ),
           ),
         ],
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 16),
       _buildGoogleButton(app),
       const SizedBox(height: 6),
       _buildSwitchGoogleAccountButton(),
     ]);
+  }
+}
+
+class _HunterTag extends StatelessWidget {
+  const _HunterTag({required this.suit, required this.accent});
+  final String suit;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform(
+      transform: Matrix4.skewX(-0.22),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: ArenaColors.panel.withValues(alpha: 0.85),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.72),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.22),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Transform(
+          transform: Matrix4.skewX(0.22),
+          child: Text(
+            '10$suit',
+            style: ArenaText.display(
+              size: 15,
+              weight: FontWeight.w900,
+              color: accent,
+              letterSpacing: 0.4,
+              height: 1.0,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

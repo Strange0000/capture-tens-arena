@@ -56,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: Color(0xFF48E5C2), size: 18),
+            const Icon(Icons.check_circle_rounded, color: Color(0xFF00E5C4), size: 18),
             const SizedBox(width: 8),
             Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
           ],
@@ -91,7 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final safeShortId = userId.length > 16 ? '${userId.substring(0, 16)}…' : userId;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF060D0A),
+      backgroundColor: const Color(0xFF07090F),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -115,19 +115,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'SETTINGS',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-                letterSpacing: 2,
+              style: ArenaText.display(
+                color: ArenaColors.goldHighlight,
+                weight: FontWeight.w900,
+                size: 24,
+                letterSpacing: 1.6,
+                fontStyle: FontStyle.italic,
+                height: 0.95,
               ),
             ),
             Text(
               'AUDIO, GRAPHICS & ACCOUNT',
               style: TextStyle(
-                color: const Color(0xFF48E5C2).withOpacity(0.8),
+                color: const Color(0xFF00E5C4).withOpacity(0.8),
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.5,
@@ -213,7 +215,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Audio & Acoustics',
                       subtitle: 'Master volume, soundtrack, and combat sound effects',
                       icon: Icons.volume_up_rounded,
-                      accentColor: const Color(0xFF48E5C2),
+                      accentColor: const Color(0xFF00E5C4),
                     ),
                     const SizedBox(height: 10),
                     _LuxurySettingsCard(
@@ -221,7 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         // BGM Switch
                         _LuxuryToggleRow(
                           icon: Icons.music_note_rounded,
-                          accentColor: const Color(0xFF48E5C2),
+                          accentColor: const Color(0xFF00E5C4),
                           title: 'Background Music',
                           subtitle: 'Original ambient soundtrack for lobby and battle tables',
                           value: audio.musicEnabled,
@@ -237,7 +239,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ? _MiniPillButton(
                                   icon: _isTestingBgm ? Icons.stop_rounded : Icons.play_arrow_rounded,
                                   label: _isTestingBgm ? 'Stop BGM' : 'Preview BGM',
-                                  color: const Color(0xFF48E5C2),
+                                  color: const Color(0xFF00E5C4),
                                   onTap: () async {
                                     audio.playButtonTap();
                                     audio.hapticSelection();
@@ -257,7 +259,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           title: 'Music Volume',
                           value: audio.musicVolume,
                           enabled: audio.musicEnabled,
-                          accentColor: const Color(0xFF48E5C2),
+                          accentColor: const Color(0xFF00E5C4),
                           onChanged: (v) {
                             setState(() => audio.setMusicVolume(v));
                           },
@@ -355,7 +357,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         _LuxuryToggleRow(
                           icon: Icons.lightbulb_outline_rounded,
-                          accentColor: const Color(0xFFFFD166),
+                          accentColor: const Color(0xFFFFB703),
                           title: 'Highlight Legal Moves',
                           subtitle: 'Display golden neon glow around playable cards following lead suit',
                           value: _highlightLegal,
@@ -474,7 +476,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             final confirmed = await showDialog<bool>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                backgroundColor: const Color(0xFF0F2018),
+                                backgroundColor: const Color(0xFF111827),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(24),
                                   side: BorderSide(color: Colors.redAccent.withOpacity(0.3)),
@@ -634,7 +636,7 @@ class _ProfileHeroCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             const Color(0xFF172844).withOpacity(0.9),
-            const Color(0xFF0F2018).withOpacity(0.9),
+            const Color(0xFF111827).withOpacity(0.9),
           ],
         ),
         border: Border.all(color: rankColor.withOpacity(0.3), width: 1.5),
@@ -742,7 +744,7 @@ class _ProfileHeroCard extends StatelessWidget {
                     Text(
                       '$mmr MMR',
                       style: const TextStyle(
-                        color: Color(0xFF48E5C2),
+                        color: Color(0xFF00E5C4),
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -775,7 +777,7 @@ class _ProfileHeroCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(Icons.copy_rounded, color: Color(0xFF48E5C2), size: 13),
+                        const Icon(Icons.copy_rounded, color: Color(0xFF00E5C4), size: 13),
                       ],
                     ),
                   ),
@@ -1341,7 +1343,7 @@ class _ChangeUsernameDialogState extends State<_ChangeUsernameDialog> {
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: ArenaColors.gold,
-            foregroundColor: const Color(0xFF070B13),
+            foregroundColor: const Color(0xFF07090F),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           ),
@@ -1350,7 +1352,7 @@ class _ChangeUsernameDialogState extends State<_ChangeUsernameDialog> {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF070B13)),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF07090F)),
                 )
               : const Text('Save Changes', style: TextStyle(fontWeight: FontWeight.w800)),
         ),

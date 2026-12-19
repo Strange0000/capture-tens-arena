@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'src/app.dart';
 import 'src/services/audio_service.dart';
+import 'src/services/avatar_service.dart';
 import 'src/state/app_state.dart';
 
 Future<void> main() async {
@@ -18,4 +19,5 @@ Future<void> main() async {
   );
   // Fire-and-forget: must not block the first frame or guest sign-in.
   AudioService.instance.init();
+  AvatarService.instance.ensureLoaded();
 }

@@ -3,26 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'arena_fx.dart';
 
-/// First-page hero (concept 2, "Hero tens"): a fan of playing cards
-/// with a big glowing golden 10 of spades in front, gold sparkles
-/// drifting up behind them, and a soft glow pulse for the main button.
-///
-/// Pure decoration — no auth, no navigation, no network. The fan is
-/// drawn with plain Flutter widgets (no image assets), so the first
-/// page stays fast to load. All motion is slow and smooth on purpose:
-/// a casino glow, not a flashing banner. Nothing here can cover or
-/// delay the login buttons — the fan sits above them and is not
-/// tappable.
-
-/// The hero fan: 7 cards fanned across the screen, the golden 10♠ in
-/// front, sparkles behind. Cards fan in one by one on page load
-/// ([_fanCtrl]); the hero 10 then gently breathes with [pulse], the
-/// login screen's existing 3s pulse controller.
+/// High-Energy Esports Card Arena hero card fan: 7 fanned obsidian/amber/teal
+/// trimmed cards bursting outward behind a tilted molten-amber `10♠` card.
 class HeroCardFan extends StatefulWidget {
   const HeroCardFan({super.key, required this.pulse});
 
-  /// Repeating 0→1→0 animation that drives the hero card's glow.
   final Animation<double> pulse;
 
   @override
@@ -33,16 +20,14 @@ class _HeroCardFanState extends State<HeroCardFan>
     with SingleTickerProviderStateMixin {
   late final AnimationController _fanCtrl;
 
-  /// (rank, suit, face-up?, red?) — left to right, matching the
-  /// concept art: white faces at the edges, dark gold backs inside.
   static const _fan = [
-    ('Q', '♣', true, false),
-    ('J', '♠', false, false),
-    ('K', '♠', false, false),
-    ('Q', '♦', false, false),
-    ('K', '♦', false, false),
-    ('K', '♥', true, true),
-    ('A', '♦', true, true),
+    ('Q', '♣', true, false, ArenaColors.emerald),
+    ('J', '♠', false, false, ArenaColors.gold),
+    ('K', '♠', false, false, ArenaColors.emerald),
+    ('Q', '♦', false, true, ArenaColors.ruby),
+    ('K', '♦', false, true, ArenaColors.gold),
+    ('K', '♥', true, true, ArenaColors.ruby),
+    ('A', '♦', true, true, ArenaColors.gold),
   ];
 
   @override
@@ -50,7 +35,7 @@ class _HeroCardFanState extends State<HeroCardFan>
     super.initState();
     _fanCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: const Duration(milliseconds: 980),
     )..forward();
   }
 
@@ -64,13 +49,11 @@ class _HeroCardFanState extends State<HeroCardFan>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final fanWidth = math.min(constraints.maxWidth, 360.0);
-        final cardW = fanWidth * 0.17;
-        final heroW = cardW * 1.75;
-        final heroH = heroW * 1.42;
-        // Tall enough for the fanned cards plus the hero 10 overlapping
-        // them in front and a little room for its glow.
-        final height = heroH + 84;
+        final fanWidth = math.min(constraints.maxWidth, 420.0);
+        final cardW = fanWidth * 0.175;
+        final heroW = cardW * 1.82;
+        final heroH = heroW * 1.40;
+        final height = heroH + 86;
 
         return SizedBox(
           width: fanWidth,
@@ -79,47 +62,43 @@ class _HeroCardFanState extends State<HeroCardFan>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Ambient casino table light pool under the cards
+                // Dual amber / electric-teal arena spotlight behind the fan
                 Container(
-                  width: fanWidth * 0.95,
-                  height: height * 0.85,
+                  width: fanWidth * 0.96,
+                  height: height * 0.86,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        ArenaColors.gold.withOpacity(0.18),
-                        const Color(0xFF0F3827).withOpacity(0.22),
+                        ArenaColors.gold.withValues(alpha: 0.28),
+                        ArenaColors.emerald.withValues(alpha: 0.14),
                         Colors.transparent,
                       ],
-                      stops: const [0.0, 0.45, 1.0],
+                      stops: const [0.0, 0.50, 1.0],
                     ),
                   ),
                 ),
                 const Positioned.fill(child: SparkleField()),
                 AnimatedBuilder(
                   animation: _fanCtrl,
-                  builder: (context, child) {
+                  builder: (context, _) {
                     final cards = <Widget>[];
                     for (var i = 0; i < _fan.length; i++) {
-                      final (rank, suit, face, red) = _fan[i];
-                      // Staggered entrance: each card starts 80ms after
-                      // the previous one, then eases into its fanned spot.
+                      final (rank, suit, face, red, accent) = _fan[i];
                       final interval = Interval(
-                        i * 0.07,
-                        0.45 + i * 0.07,
+                        i * 0.055,
+                        0.44 + i * 0.055,
                         curve: Curves.easeOutCubic,
                       );
                       final t = interval.transform(_fanCtrl.value);
-                      final angleDeg = -30 + i * 10;
+                      final angleDeg = -34 + i * 11.3;
                       final angle = angleDeg * math.pi / 180;
-                      // Cards sit on an arc: outer cards swing out and
-                      // drop, so the fan opens like a real hand.
                       final target = Offset(
-                        math.sin(angle) * 148,
-                        (1 - math.cos(angle)) * 118 + 6,
+                        math.sin(angle) * (fanWidth * 0.42),
+                        (1 - math.cos(angle)) * 108 + 8,
                       );
                       final offset = Offset.lerp(
-                        const Offset(0, 64),
+                        const Offset(0, 72),
                         target,
                         t,
                       )!;
@@ -137,6 +116,7 @@ class _HeroCardFanState extends State<HeroCardFan>
                                   suit: suit,
                                   faceUp: face,
                                   red: red,
+                                  accent: accent,
                                   width: cardW,
                                 ),
                               ),
@@ -145,47 +125,80 @@ class _HeroCardFanState extends State<HeroCardFan>
                         ),
                       );
                     }
-                    // The hero 10♠ arrives last, rising out of the fan.
+
                     final heroT = const Interval(
-                      0.55,
-                      0.9,
+                      0.46,
+                      0.90,
                       curve: Curves.easeOutBack,
                     ).transform(_fanCtrl.value);
+
                     cards.add(
                       Positioned(
-                        top: 46,
+                        top: 38,
                         child: Opacity(
                           opacity: heroT.clamp(0.0, 1.0),
                           child: Transform.translate(
-                            offset: Offset(0, 26 * (1 - heroT)),
-                            child: Transform.scale(
-                              scale: 0.72 + 0.28 * heroT,
-                              child: AnimatedBuilder(
-                                animation: widget.pulse,
-                                builder: (context, child) {
-                                  final p = Curves.easeInOut.transform(
-                                    widget.pulse.value,
-                                  );
-                                  return Transform.scale(
-                                    scale: 1.0 + 0.025 * p,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: ArenaColors.gold.withOpacity(
-                                              0.35 + 0.3 * p,
-                                            ),
-                                            blurRadius: 26 + 18 * p,
-                                            spreadRadius: 2 + 4 * p,
+                            offset: Offset(0, 32 * (1 - heroT)),
+                            child: Transform.rotate(
+                              angle: -0.055 * heroT,
+                              child: Transform.scale(
+                                scale: 0.70 + 0.30 * heroT,
+                                child: AnimatedBuilder(
+                                  animation: widget.pulse,
+                                  builder: (context, child) {
+                                    final p = Curves.easeInOut.transform(
+                                      widget.pulse.value,
+                                    );
+                                    return Transform.scale(
+                                      scale: 1.0 + 0.025 * p,
+                                      child: Container(
+                                        decoration: ShapeDecoration(
+                                          shape: BeveledRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                           ),
-                                        ],
+                                          shadows: [
+                                            BoxShadow(
+                                              color: ArenaColors.gold
+                                                  .withValues(
+                                                alpha: 0.42 + 0.28 * p,
+                                              ),
+                                              blurRadius: 30 + 18 * p,
+                                              spreadRadius: 1 + 3 * p,
+                                            ),
+                                            BoxShadow(
+                                              color: ArenaColors.emerald
+                                                  .withValues(alpha: 0.18),
+                                              blurRadius: 24,
+                                              offset: const Offset(10, 10),
+                                            ),
+                                            BoxShadow(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.76),
+                                              blurRadius: 22,
+                                              offset: const Offset(0, 14),
+                                            ),
+                                          ],
+                                        ),
+                                        child: child,
                                       ),
-                                      child: child,
+                                    );
+                                  },
+                                  child: ClipPath(
+                                    clipper: ShapeBorderClipper(
+                                      shape: BeveledRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
                                     ),
-                                  );
-                                },
-                                child: _HeroTenCard(width: heroW),
+                                    child: ArenaShimmer(
+                                      borderRadius: 6,
+                                      intensity: 0.42,
+                                      period:
+                                          const Duration(milliseconds: 2400),
+                                      child: _HeroTenCard(width: heroW),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -204,15 +217,13 @@ class _HeroCardFanState extends State<HeroCardFan>
   }
 }
 
-/// One small decorative playing card. Face-up cards are cream with a
-/// corner rank and a big centre suit; face-down cards are the dark
-/// navy-and-gold back from the concept art.
 class _MiniCard extends StatelessWidget {
   const _MiniCard({
     required this.rank,
     required this.suit,
     required this.faceUp,
     required this.red,
+    required this.accent,
     required this.width,
   });
 
@@ -220,64 +231,126 @@ class _MiniCard extends StatelessWidget {
   final String suit;
   final bool faceUp;
   final bool red;
+  final Color accent;
   final double width;
 
   @override
   Widget build(BuildContext context) {
-    final height = width * 1.42;
-    final pip = red ? const Color(0xFFC62828) : const Color(0xFF1A1A1A);
+    final height = width * 1.40;
+    final pip = red ? ArenaColors.ruby : ArenaColors.pipBlack;
+
+    if (!faceUp) {
+      return Container(
+        width: width,
+        height: height,
+        decoration: ShapeDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              ArenaColors.panelElevated,
+              ArenaColors.inkSoft,
+            ],
+          ),
+          shape: BeveledRectangleBorder(
+            borderRadius: BorderRadius.circular(7),
+            side: BorderSide(
+              color: accent.withValues(alpha: 0.85),
+              width: 1.5,
+            ),
+          ),
+          shadows: [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.25),
+              blurRadius: 12,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.65),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Center(
+              child: Transform.rotate(
+                angle: math.pi / 4,
+                child: Container(
+                  width: width * 0.42,
+                  height: width * 0.42,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.72),
+                      width: 1.2,
+                    ),
+                    color: accent.withValues(alpha: 0.14),
+                  ),
+                ),
+              ),
+            ),
+            Center(
+              child: Text(
+                suit,
+                style: TextStyle(
+                  fontSize: width * 0.34,
+                  color: accent.withValues(alpha: 0.9),
+                  height: 1,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        gradient: faceUp
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFFFFBF2), Color(0xFFEFE6CF)],
-              )
-            : const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF16263F), Color(0xFF0A1424)],
-              ),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: faceUp
-              ? Colors.black.withOpacity(0.25)
-              : ArenaColors.gold.withOpacity(0.6),
-          width: faceUp ? 1 : 1.2,
+      decoration: ShapeDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ArenaColors.cardWhite, ArenaColors.cardShade],
         ),
-        boxShadow: [
+        shape: BeveledRectangleBorder(
+          borderRadius: BorderRadius.circular(7),
+          side: BorderSide(
+            color: accent.withValues(alpha: 0.62),
+            width: 1.2,
+          ),
+        ),
+        shadows: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.45),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.52),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Stack(
         children: [
           Positioned(
-            left: 4,
-            top: 3,
+            left: 5,
+            top: 4,
             child: Column(
               children: [
                 Text(
                   rank,
-                  style: TextStyle(
-                    fontSize: width * 0.26,
-                    fontWeight: FontWeight.w900,
+                  style: ArenaText.display(
+                    size: width * 0.28,
+                    weight: FontWeight.w900,
                     height: 1,
-                    color: faceUp ? pip : ArenaColors.gold,
+                    color: pip,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
                 Text(
                   suit,
                   style: TextStyle(
-                    fontSize: width * 0.22,
-                    height: 1.1,
-                    color: faceUp ? pip : ArenaColors.gold,
+                    fontSize: width * 0.20,
+                    height: 1.0,
+                    color: pip,
                   ),
                 ),
               ],
@@ -287,10 +360,8 @@ class _MiniCard extends StatelessWidget {
             child: Text(
               suit,
               style: TextStyle(
-                fontSize: width * 0.5,
-                color: faceUp
-                    ? pip.withOpacity(0.9)
-                    : ArenaColors.gold.withOpacity(0.85),
+                fontSize: width * 0.48,
+                color: pip.withValues(alpha: 0.92),
               ),
             ),
           ),
@@ -300,8 +371,6 @@ class _MiniCard extends StatelessWidget {
   }
 }
 
-/// The golden 10 of spades: gold gradient face, big serif "10",
-/// spades in the corners and centre — the hero card from the concept.
 class _HeroTenCard extends StatelessWidget {
   const _HeroTenCard({required this.width});
 
@@ -309,47 +378,76 @@ class _HeroTenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = width * 1.42;
-    const deep = Color(0xFF6B4E00);
+    final height = width * 1.40;
+    const ink = Color(0xFF0A0F1A);
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE9A8), Color(0xFFFFC857), Color(0xFFD4A017)],
+          colors: [
+            ArenaColors.goldHighlight,
+            ArenaColors.goldSoft,
+            ArenaColors.gold,
+            Color(0xFFFF4D1A),
+          ],
         ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF8A6D1B), width: 1.5),
+        shape: BeveledRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: ArenaColors.goldHighlight, width: 2.0),
+        ),
       ),
       child: Stack(
         children: [
+          // Bold dark diagonal slash cutting across the card face
+          Positioned.fill(
+            child: CustomPaint(painter: _CardSlashPainter()),
+          ),
+          // Inner chamfer frame
+          Positioned.fill(
+            child: Container(
+              margin: const EdgeInsets.all(6),
+              decoration: ShapeDecoration(
+                shape: BeveledRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: BorderSide(
+                    color: ink.withValues(alpha: 0.42),
+                    width: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned(
-            left: 8,
-            top: 6,
+            left: 13,
+            top: 11,
             child: Column(
               children: [
                 Text(
                   '10',
-                  style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontSize: width * 0.24,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                    color: deep,
+                  style: ArenaText.display(
+                    size: width * 0.24,
+                    weight: FontWeight.w900,
+                    height: 0.95,
+                    color: ink,
+                    letterSpacing: -0.5,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-                const Text('♠', style: TextStyle(fontSize: 16, color: deep)),
+                Text('♠',
+                    style: TextStyle(
+                        fontSize: width * 0.14, color: ink, height: 1.0)),
               ],
             ),
           ),
           Positioned(
-            right: 8,
-            top: 6,
+            right: 11,
+            top: 10,
             child: Text(
               '♠',
-              style: TextStyle(fontSize: width * 0.2, color: deep),
+              style: TextStyle(fontSize: width * 0.17, color: ink),
             ),
           ),
           Center(
@@ -359,48 +457,54 @@ class _HeroTenCard extends StatelessWidget {
                 Text(
                   '♠',
                   style: TextStyle(
-                    fontSize: width * 0.3,
-                    color: deep.withOpacity(0.9),
+                    fontSize: width * 0.24,
+                    color: ink.withValues(alpha: 0.88),
+                    height: 1.0,
                   ),
                 ),
                 Text(
                   '10',
-                  style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontSize: width * 0.52,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                    color: deep,
+                  style: ArenaText.display(
+                    size: width * 0.56,
+                    weight: FontWeight.w900,
+                    height: 0.92,
+                    color: ink,
+                    letterSpacing: -2.0,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
                 Text(
                   '♠',
                   style: TextStyle(
-                    fontSize: width * 0.3,
-                    color: deep.withOpacity(0.9),
+                    fontSize: width * 0.24,
+                    color: ink.withValues(alpha: 0.88),
+                    height: 1.0,
                   ),
                 ),
               ],
             ),
           ),
           Positioned(
-            right: 8,
-            bottom: 6,
+            right: 13,
+            bottom: 11,
             child: Transform.rotate(
               angle: math.pi,
               child: Column(
                 children: [
                   Text(
                     '10',
-                    style: TextStyle(
-                      fontFamily: 'Georgia',
-                      fontSize: width * 0.24,
-                      fontWeight: FontWeight.w900,
-                      height: 1,
-                      color: deep,
+                    style: ArenaText.display(
+                      size: width * 0.24,
+                      weight: FontWeight.w900,
+                      height: 0.95,
+                      color: ink,
+                      letterSpacing: -0.5,
+                      fontStyle: FontStyle.italic,
                     ),
                   ),
-                  const Text('♠', style: TextStyle(fontSize: 16, color: deep)),
+                  Text('♠',
+                      style: TextStyle(
+                          fontSize: width * 0.14, color: ink, height: 1.0)),
                 ],
               ),
             ),
@@ -411,9 +515,32 @@ class _HeroTenCard extends StatelessWidget {
   }
 }
 
-/// Gold sparkles drifting slowly upward, looping forever. One
-/// repeating controller drives a [CustomPainter] — cheap on purpose:
-/// ~18 tiny dots in a small box, no images, no per-sparkle widgets.
+class _CardSlashPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final slash = Path()
+      ..moveTo(size.width * 0.65, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width * 0.35, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+      slash,
+      Paint()..color = Colors.white.withValues(alpha: 0.14),
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.65, 0),
+      Offset(0, size.height),
+      Paint()
+        ..color = ArenaColors.emerald.withValues(alpha: 0.45)
+        ..strokeWidth = 2.0,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class SparkleField extends StatefulWidget {
   const SparkleField({super.key});
 
@@ -430,7 +557,7 @@ class _SparkleFieldState extends State<SparkleField>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 9),
+      duration: const Duration(seconds: 7),
     )..repeat();
   }
 
@@ -444,7 +571,7 @@ class _SparkleFieldState extends State<SparkleField>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (context, child) =>
+      builder: (context, _) =>
           CustomPaint(painter: _SparklePainter(_ctrl.value), willChange: true),
     );
   }
@@ -452,8 +579,6 @@ class _SparkleFieldState extends State<SparkleField>
 
 class _SparklePainter extends CustomPainter {
   _SparklePainter(this.progress);
-
-  /// 0→1, loops every 9 seconds.
   final double progress;
 
   static double _frac(double v) => v - v.floor();
@@ -461,28 +586,26 @@ class _SparklePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..style = PaintingStyle.fill;
-    for (var i = 0; i < 18; i++) {
+    for (var i = 0; i < 20; i++) {
       final x = _frac(math.sin(i * 12.9898) * 43758.5453) * size.width;
-      // Each sparkle rises at its own slow speed, then loops.
-      final speed = 0.10 + _frac(math.sin(i * 78.233) * 12543.21) * 0.16;
+      final speed = 0.14 + _frac(math.sin(i * 78.233) * 12543.21) * 0.22;
       final rise = (i * 0.0618 + progress * speed) % 1.0;
       final y = size.height * (1 - rise);
-      // Fade in at the bottom, out at the top, and twinkle as it goes.
       final fade = math.sin(math.pi * rise);
       final twinkle =
-          0.55 + 0.45 * math.sin((progress * 12 + i * 1.7) * math.pi);
-      final alpha = (0.8 * fade * twinkle).clamp(0.0, 1.0);
-      if (alpha < 0.03) continue;
-      final r = 1.0 + (i % 3) * 0.7;
-      paint.color = ArenaColors.gold.withOpacity(alpha);
-      canvas.drawCircle(Offset(x, y), r, paint);
-      // Every fifth sparkle gets a tiny 4-point star glint.
-      if (i % 5 == 0) {
-        final g = r * 3.2;
-        paint.strokeWidth = 0.8;
-        canvas.drawLine(Offset(x - g, y), Offset(x + g, y), paint);
-        canvas.drawLine(Offset(x, y - g), Offset(x, y + g), paint);
-      }
+          0.55 + 0.45 * math.sin((progress * 10 + i * 1.7) * math.pi);
+      final alpha = (0.85 * fade * twinkle).clamp(0.0, 1.0);
+      if (alpha < 0.04) continue;
+      final r = 1.6 + (i % 3) * 1.1;
+      paint.color = (i % 3 == 0
+              ? ArenaColors.goldSoft
+              : (i % 3 == 1 ? ArenaColors.emerald : ArenaColors.ruby))
+          .withValues(alpha: alpha);
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(math.pi / 4);
+      canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: r, height: r * 2.2), paint);
+      canvas.restore();
     }
   }
 
@@ -490,12 +613,8 @@ class _SparklePainter extends CustomPainter {
   bool shouldRepaint(_SparklePainter old) => old.progress != progress;
 }
 
-/// Soft gold glow that breathes around the main Play/Continue button
-/// so the eye lands on it first. Wraps the button only — it never
-/// moves, resizes or covers anything.
 class GlowPulse extends StatefulWidget {
   const GlowPulse({super.key, required this.child});
-
   final Widget child;
 
   @override
@@ -511,7 +630,7 @@ class _GlowPulseState extends State<GlowPulse>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
+      duration: const Duration(milliseconds: 2200),
     )..repeat(reverse: true);
   }
 
@@ -529,12 +648,11 @@ class _GlowPulseState extends State<GlowPulse>
         final t = Curves.easeInOut.transform(_ctrl.value);
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: ArenaColors.gold.withOpacity(0.22 + 0.30 * t),
-                blurRadius: 14 + 16 * t,
-                spreadRadius: 1 + 3 * t,
+                color: ArenaColors.gold.withValues(alpha: 0.22 + 0.26 * t),
+                blurRadius: 18 + 16 * t,
+                spreadRadius: 0.5 + 2.0 * t,
               ),
             ],
           ),

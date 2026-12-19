@@ -187,53 +187,82 @@ class _AchievementToasterState extends State<_AchievementToaster> with SingleTic
                 constraints: const BoxConstraints(maxWidth: 400),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF161F33).withOpacity(0.95),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFFD700).withOpacity(0.5), width: 1.5),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      ArenaColors.panelElevated.withValues(alpha: 0.96),
+                      ArenaColors.panel.withValues(alpha: 0.96),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: ArenaColors.gold.withValues(alpha: 0.6),
+                    width: 1.4,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.2),
-                      blurRadius: 20,
-                      spreadRadius: 2,
+                      color: ArenaColors.gold.withValues(alpha: 0.24),
+                      blurRadius: 24,
+                      spreadRadius: 1,
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
                     ),
                   ],
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      _currentAchievement!['icon'] as String? ?? '🏆',
-                      style: const TextStyle(fontSize: 32),
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: ArenaColors.gold.withValues(alpha: 0.14),
+                        border: Border.all(
+                          color: ArenaColors.gold.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _currentAchievement!['icon'] as String? ?? '🏆',
+                        style: const TextStyle(fontSize: 26),
+                      ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'ACHIEVEMENT UNLOCKED',
-                            style: TextStyle(
-                              color: Color(0xFFFFD700),
-                              fontWeight: FontWeight.w900,
-                              fontSize: 12,
-                              letterSpacing: 1.5,
+                          Text(
+                            'Achievement unlocked',
+                            style: ArenaText.ui(
+                              color: ArenaColors.goldSoft,
+                              weight: FontWeight.w800,
+                              size: 11,
+                              letterSpacing: 0.6,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             _currentAchievement!['name'] as String? ?? 'Unknown',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
+                            style: ArenaText.display(
+                              color: ArenaColors.cream,
+                              weight: FontWeight.w800,
+                              size: 16,
+                              letterSpacing: 0.6,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             _currentAchievement!['description'] as String? ?? '',
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
-                              fontSize: 14,
+                            style: ArenaText.ui(
+                              color: ArenaColors.creamMuted,
+                              size: 12.5,
+                              weight: FontWeight.w500,
                             ),
                           ),
                         ],

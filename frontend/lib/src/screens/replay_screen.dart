@@ -1,75 +1,142 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+import '../widgets/ambient_motion.dart';
+import '../widgets/royal_widgets.dart';
+
 class ReplayScreen extends StatelessWidget {
   const ReplayScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     const entries = [
-      _ReplayEntry(title: 'Bot Match — Hard', subtitle: 'Spades power · Team A won · 13 tricks', duration: '4m 12s', won: true),
-      _ReplayEntry(title: 'Ranked Match', subtitle: 'Hearts power · Team B won · 13 tricks', duration: '6m 08s', won: false),
-      _ReplayEntry(title: 'Bot Match — Medium', subtitle: 'Clubs power · Team A won · 13 tricks', duration: '5m 30s', won: true),
+      _ReplayEntry(
+        title: 'Bot Match — Hard',
+        subtitle: 'Spades trump · Team A won · 13 tricks',
+        duration: '4m 12s',
+        won: true,
+      ),
+      _ReplayEntry(
+        title: 'Ranked Match',
+        subtitle: 'Hearts trump · Team B won · 13 tricks',
+        duration: '6m 08s',
+        won: false,
+      ),
+      _ReplayEntry(
+        title: 'Bot Match — Medium',
+        subtitle: 'Clubs trump · Team A won · 13 tricks',
+        duration: '5m 30s',
+        won: true,
+      ),
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF070B13),
+      backgroundColor: ArenaColors.ink,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Replays',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1),
+        iconTheme: const IconThemeData(color: ArenaColors.cream),
+        title: Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Text(
+            'MATCH ARCHIVE',
+            style: ArenaText.display(
+              size: 24,
+              weight: FontWeight.w900,
+              color: ArenaColors.emerald,
+              letterSpacing: 1.4,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ),
       ),
-      body: Stack(
-        children: [
-          // Background image
-          Positioned.fill(
-            child: Image.asset('assets/images/replay_bg.png', fit: BoxFit.cover),
-          ),
-          Positioned.fill(
-            child: Container(color: const Color(0xFF070B13).withOpacity(0.75)),
-          ),
-
-          SafeArea(
-            child: entries.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.05),
-                            border: Border.all(color: Colors.white10),
+      body: RoyalBackground(
+        showDiagonalSplit: true,
+        motionIntensity: 0.72,
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: KineticWatermarkTen(
+                text: 'LOG',
+                alignment: Alignment(1.06, -0.35),
+                fontSize: 300,
+                angle: -0.14,
+                color: ArenaColors.emerald,
+                opacity: 0.045,
+              ),
+            ),
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: entries.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: ShapeDecoration(
+                                  color: ArenaColors.panelLight,
+                                  shape: BeveledRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    side: BorderSide(
+                                      color: ArenaColors.emerald.withValues(alpha: 0.45),
+                                    ),
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.history_toggle_off_rounded,
+                                  size: 48,
+                                  color: ArenaColors.emerald,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Text(
+                                'NO REPLAYS YET',
+                                style: ArenaText.display(
+                                  color: ArenaColors.cream,
+                                  size: 24,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Finish a match to review it here.',
+                                style: ArenaText.ui(
+                                  color: ArenaColors.creamMuted,
+                                  size: 13.5,
+                                ),
+                              ),
+                            ],
                           ),
-                          child: const Icon(Icons.history_toggle_off, size: 52, color: Color(0xFF48E5C2)),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 36),
+                          itemCount: entries.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          itemBuilder: (context, index) =>
+                              _ReplayTile(entry: entries[index]),
                         ),
-                        const SizedBox(height: 20),
-                        const Text('No replays yet', style: TextStyle(color: Colors.white70, fontSize: 18, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 6),
-                        const Text('Finish a match to see it here', style: TextStyle(color: Colors.white30, fontSize: 13)),
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-                    itemCount: entries.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => _ReplayTile(entry: entries[index]),
-                  ),
-          ),
-        ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _ReplayEntry {
-  const _ReplayEntry({required this.title, required this.subtitle, required this.duration, required this.won});
+  const _ReplayEntry({
+    required this.title,
+    required this.subtitle,
+    required this.duration,
+    required this.won,
+  });
+
   final String title;
   final String subtitle;
   final String duration;
@@ -89,88 +156,157 @@ class _ReplayTileState extends State<_ReplayTile> {
 
   @override
   Widget build(BuildContext context) {
-    final winColor = widget.entry.won ? const Color(0xFF48E5C2) : Colors.redAccent;
+    final winColor = widget.entry.won ? ArenaColors.emerald : ArenaColors.ruby;
 
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        decoration: BoxDecoration(
-          color: _hovered ? Colors.white.withOpacity(0.07) : Colors.white.withOpacity(0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _hovered ? winColor.withOpacity(0.4) : Colors.white.withOpacity(0.08),
-          ),
-          boxShadow: _hovered
-              ? [BoxShadow(color: winColor.withOpacity(0.1), blurRadius: 16)]
-              : [],
-        ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          leading: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: winColor.withOpacity(0.12),
+      child: GestureDetector(
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Replay playback coming soon.')),
+          );
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
+          decoration: ShapeDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                winColor.withValues(alpha: _hovered ? 0.18 : 0.10),
+                ArenaColors.panel.withValues(alpha: 0.94),
+              ],
+            ),
+            shape: BeveledRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: winColor.withOpacity(0.3)),
+              side: BorderSide(
+                color: _hovered
+                    ? winColor
+                    : winColor.withValues(alpha: 0.42),
+                width: _hovered ? 1.5 : 1.1,
+              ),
             ),
-            child: Icon(
-              widget.entry.won ? Icons.emoji_events_rounded : Icons.replay_rounded,
-              color: winColor,
-              size: 22,
-            ),
+            shadows: _hovered
+                ? [
+                    BoxShadow(
+                      color: winColor.withValues(alpha: 0.25),
+                      blurRadius: 20,
+                    ),
+                  ]
+                : const [],
           ),
-          title: Text(
-            widget.entry.title,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 5),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: winColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(20),
+                  width: 4,
+                  height: 46,
+                  color: winColor,
+                ),
+                const SizedBox(width: 14),
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: ShapeDecoration(
+                    color: winColor.withValues(alpha: 0.16),
+                    shape: BeveledRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(color: winColor, width: 1.2),
+                    ),
                   ),
-                  child: Text(
-                    widget.entry.won ? 'WIN' : 'LOSS',
-                    style: TextStyle(color: winColor, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    widget.entry.won
+                        ? Icons.emoji_events_rounded
+                        : Icons.replay_rounded,
+                    color: winColor,
+                    size: 22,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: Text(
-                    widget.entry.subtitle,
-                    style: const TextStyle(color: Colors.white38, fontSize: 12),
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.entry.title.toUpperCase(),
+                        style: ArenaText.display(
+                          weight: FontWeight.w900,
+                          size: 20,
+                          color: ArenaColors.cream,
+                          letterSpacing: 0.8,
+                          fontStyle: FontStyle.italic,
+                          height: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Transform(
+                            transform: Matrix4.skewX(-0.2),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              color: winColor.withValues(alpha: 0.22),
+                              child: Transform(
+                                transform: Matrix4.skewX(0.2),
+                                child: Text(
+                                  widget.entry.won ? 'WIN' : 'LOSS',
+                                  style: ArenaText.ui(
+                                    color: winColor,
+                                    size: 10,
+                                    weight: FontWeight.w800,
+                                    letterSpacing: 0.6,
+                                    height: 1.0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              widget.entry.subtitle,
+                              style: ArenaText.ui(
+                                color: ArenaColors.creamMuted,
+                                size: 11.5,
+                                weight: FontWeight.w500,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Icon(
+                      Icons.play_arrow_rounded,
+                      color: ArenaColors.goldSoft,
+                      size: 28,
+                    ),
+                    Text(
+                      widget.entry.duration,
+                      style: ArenaText.ui(
+                        color: ArenaColors.creamMuted,
+                        size: 10.5,
+                        tabular: true,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Icon(Icons.play_circle_filled_rounded, color: Color(0xFF48E5C2), size: 22),
-              const SizedBox(height: 4),
-              Text(widget.entry.duration, style: const TextStyle(color: Colors.white30, fontSize: 11)),
-            ],
-          ),
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Replay playback coming soon'),
-                backgroundColor: const Color(0xFF101826),
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            );
-          },
         ),
       ),
     );

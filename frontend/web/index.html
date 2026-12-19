@@ -36,14 +36,16 @@
   <style>
     /* Branded splash: the page must never look blank white while the
        Flutter engine downloads. Same luxury casino emerald/gold identity as the app. */
-    html, body { background: #040907; margin: 0; height: 100%; }
+    html, body { background: #07090F; margin: 0; height: 100%; }
     #arena-splash {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 16px;
-      background: radial-gradient(circle at 50% 42%, rgba(15, 56, 39, 0.82) 0%, rgba(9, 34, 24, 0.92) 55%, #040A07 100%),
-                  url('assets/assets/images/arena_loading_bg.jpg') center/cover no-repeat;
-      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(255, 140, 26, 0.16) 0%, transparent 42%, rgba(0, 229, 196, 0.14) 100%),
+        url('assets/assets/images/esports_arena_bg.jpg') center/cover no-repeat,
+        #07090F;
+      color: #F8FAFC;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       text-align: center; padding: 24px;
       user-select: none;
@@ -59,22 +61,55 @@
       position: absolute;
       width: 120px; height: 120px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 200, 87, 0.22) 0%, rgba(27, 122, 77, 0.35) 60%, transparent 75%);
+      background: radial-gradient(circle, rgba(255, 140, 26, 0.34) 0%, rgba(0, 229, 196, 0.22) 58%, transparent 75%);
       filter: blur(20px);
       animation: arena-pulse 2.4s ease-in-out infinite alternate;
     }
     #arena-splash .emblem-img {
       position: relative;
       width: 96px; height: 96px;
-      border-radius: 20px;
-      border: 1.5px solid rgba(255, 200, 87, 0.45);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-      object-fit: contain;
+      clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
+      border: 2px solid #FF8C1A;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65), 0 0 28px rgba(255,200,87,0.22);
+      object-fit: cover;
+      animation: arena-float 3.2s ease-in-out infinite alternate;
+    }
+    #arena-splash .orbit-track {
+      position: absolute;
+      width: 146px; height: 146px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 209, 102, 0.30);
+      animation: arena-spin 11s linear infinite;
+    }
+    #arena-splash .orbit-pip {
+      position: absolute;
+      top: -6px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px; color: #FFB703;
+      text-shadow: 0 0 10px rgba(255,209,102,0.85);
+    }
+    #arena-splash .progress-rail {
+      width: 196px; height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 140, 26, 0.18);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    #arena-splash .progress-sweep {
+      width: 48%; height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, #E65100, #FF8C1A, #FFE57F, #00E5C4, transparent);
+      animation: arena-sweep 1.5s ease-in-out infinite;
+    }
+    #arena-splash.fade-out {
+      opacity: 0;
+      transition: opacity 0.42s ease-out;
+      pointer-events: none;
     }
     #arena-splash h1 {
-      margin: 0; font-size: 16px; font-weight: 900;
-      letter-spacing: 4.5px; text-transform: uppercase;
-      background: linear-gradient(180deg, #FFF9E6 0%, #FFD166 60%, #D4A017 100%);
+      margin: 0; font-size: 20px; font-weight: 900; font-style: italic;
+      letter-spacing: 3.5px; text-transform: uppercase;
+      background: linear-gradient(135deg, #FFE57F 0%, #FFB703 45%, #FF8C1A 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -93,7 +128,7 @@
       background: linear-gradient(90deg, rgba(255,200,87,0.5), transparent);
     }
     #arena-splash .divider-pip {
-      color: #FFC857; font-size: 9px;
+      color: #FF8C1A; font-size: 9px;
     }
     /* Luxury Dual-Ring Loader */
     #arena-splash .astrolabe {
@@ -108,7 +143,7 @@
       width: 48px; height: 48px;
       border-radius: 50%;
       border: 1.5px solid rgba(255, 200, 87, 0.28);
-      border-top-color: #FFD166;
+      border-top-color: #FFB703;
       animation: arena-spin 2.2s linear infinite;
     }
     #arena-splash .ring-inner {
@@ -122,26 +157,26 @@
     #arena-splash .core-gem {
       width: 9px; height: 9px;
       border-radius: 50%;
-      background: #FFD166;
-      box-shadow: 0 0 10px #FFD166;
+      background: #FFB703;
+      box-shadow: 0 0 10px #FFB703;
       animation: arena-pulse 1.8s ease-in-out infinite alternate;
     }
     #arena-splash .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(12, 43, 30, 0.85);
-      border: 1.2px solid rgba(63, 169, 124, 0.45);
-      border-radius: 20px;
+      background: rgba(17, 24, 39, 0.90);
+      border: 1.2px solid rgba(0, 229, 196, 0.65);
+      transform: skewX(-16deg);
       padding: 6px 16px;
-      box-shadow: 0 0 14px rgba(63, 169, 124, 0.15);
+      box-shadow: 0 0 14px rgba(0, 229, 196, 0.22);
       margin-top: 6px;
     }
     #arena-splash .status-dot {
       width: 7px; height: 7px;
       border-radius: 50%;
-      background: #3FA97C;
-      box-shadow: 0 0 8px #3FA97C;
+      background: #00E5C4;
+      box-shadow: 0 0 10px #00E5C4;
     }
     #arena-splash .status-text {
       color: #fff;
@@ -161,6 +196,14 @@
       0% { transform: scale(0.96); opacity: 0.75; }
       100% { transform: scale(1.06); opacity: 1; }
     }
+    @keyframes arena-float {
+      0% { transform: translateY(3px); }
+      100% { transform: translateY(-4px); }
+    }
+    @keyframes arena-sweep {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
   </style>
 </head>
 <body>
@@ -168,7 +211,8 @@
   <div id="arena-splash" role="status" aria-label="Loading Capture Tens Arena">
     <div class="emblem-wrap">
       <div class="emblem-glow"></div>
-      <img class="emblem-img" src="assets/assets/images/lobby_hero_logo.png" alt="Capture Tens Arena" onerror="this.style.display='none'">
+      <div class="orbit-track"><span class="orbit-pip">♦</span></div>
+      <img class="emblem-img" src="assets/assets/images/esports_poster_ranked.jpg" alt="Capture Tens Arena" onerror="this.style.display='none'">
     </div>
     <h1>Capture Tens Arena</h1>
     <div class="divider">
@@ -176,16 +220,12 @@
       <div class="divider-pip">♦</div>
       <div class="divider-line right"></div>
     </div>
-    <div class="astrolabe">
-      <div class="ring-outer"></div>
-      <div class="ring-inner"></div>
-      <div class="core-gem"></div>
-    </div>
     <div class="status-pill">
       <div class="status-dot"></div>
       <span class="status-text">Entering the Arena…</span>
     </div>
-    <p class="sub">Shuffling the 52-card Royal deck…</p>
+    <div class="progress-rail"><div class="progress-sweep"></div></div>
+    <p class="sub">Deploying into the 2v2 Arena…</p>
   </div>
   <script>
     // Clean cache and unregister old service workers so updates load immediately
@@ -205,7 +245,10 @@
     }
     window.addEventListener('flutter-first-frame', function () {
       var splash = document.getElementById('arena-splash');
-      if (splash) splash.remove();
+      if (splash) {
+        splash.classList.add('fade-out');
+        setTimeout(function () { splash.remove(); }, 440);
+      }
     });
   </script>
   <script src="backend_config.js"></script>

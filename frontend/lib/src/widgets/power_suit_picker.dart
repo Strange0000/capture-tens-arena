@@ -1,9 +1,12 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../services/audio_service.dart';
+import '../theme.dart';
 
-/// Premium glassmorphism power suit picker.
+/// Velvet Crown Power Suit (Trump) selector plaque.
+/// Compact enough for short viewports (fits inside 144px height budget).
 class PowerSuitPicker extends StatefulWidget {
   const PowerSuitPicker({super.key, required this.onSelect});
   final void Function(String suit) onSelect;
@@ -12,8 +15,12 @@ class PowerSuitPicker extends StatefulWidget {
   State<PowerSuitPicker> createState() => _PowerSuitPickerState();
 }
 
-class _PowerSuitPickerState extends State<PowerSuitPicker> with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+class _PowerSuitPickerState extends State<PowerSuitPicker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -26,30 +33,43 @@ class _PowerSuitPickerState extends State<PowerSuitPicker> with SingleTickerProv
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (context, child) {
+        final p = Curves.easeInOut.transform(_ctrl.value);
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFFC857).withOpacity(0.12 + _ctrl.value * 0.12),
-                blurRadius: 24 + _ctrl.value * 12,
-                spreadRadius: 2,
+                color: ArenaColors.gold.withValues(alpha: 0.14 + p * 0.14),
+                blurRadius: 24 + p * 12,
+                spreadRadius: 1.5,
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.55),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ArenaColors.panelElevated.withValues(alpha: 0.94),
+                      ArenaColors.panel.withValues(alpha: 0.94),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFFFFC857).withOpacity(0.2 + _ctrl.value * 0.25),
-                    width: 1.2,
+                    color: ArenaColors.gold.withValues(alpha: 0.36 + p * 0.30),
+                    width: 1.3,
                   ),
                 ),
                 child: child,
@@ -60,33 +80,37 @@ class _PowerSuitPickerState extends State<PowerSuitPicker> with SingleTickerProv
       },
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Text('👑', style: TextStyle(fontSize: 16)),
-              SizedBox(width: 8),
+            children: [
+              const Icon(
+                Icons.workspace_premium_rounded,
+                size: 16,
+                color: ArenaColors.goldSoft,
+              ),
+              const SizedBox(width: 6),
               Text(
-                'CHOOSE POWER SUIT',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFFFFC857),
-                  letterSpacing: 2.5,
+                'Choose your Trump suit',
+                style: ArenaText.display(
+                  size: 12.5,
+                  color: ArenaColors.goldSoft,
+                  letterSpacing: 1.2,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Row(
             children: [
+              Expanded(child: _SuitButton(suit: 'spades', onSelect: widget.onSelect)),
+              const SizedBox(width: 8),
               Expanded(child: _SuitButton(suit: 'hearts', onSelect: widget.onSelect)),
               const SizedBox(width: 8),
               Expanded(child: _SuitButton(suit: 'diamonds', onSelect: widget.onSelect)),
               const SizedBox(width: 8),
               Expanded(child: _SuitButton(suit: 'clubs', onSelect: widget.onSelect)),
-              const SizedBox(width: 8),
-              Expanded(child: _SuitButton(suit: 'spades', onSelect: widget.onSelect)),
             ],
           ),
         ],
@@ -111,13 +135,14 @@ class _SuitButtonState extends State<_SuitButton> {
   @override
   Widget build(BuildContext context) {
     final isRed = widget.suit == 'hearts' || widget.suit == 'diamonds';
-    final color = isRed ? const Color(0xFFE53935) : Colors.white;
+    final color = isRed ? const Color(0xFFFF6878) : ArenaColors.cream;
     final name = widget.suit[0].toUpperCase() + widget.suit.substring(1);
     final active = _pressed || _hovered;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
+      cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTapDown: (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),
@@ -128,21 +153,46 @@ class _SuitButtonState extends State<_SuitButton> {
         },
         onTapCancel: () => setState(() => _pressed = false),
         child: AnimatedScale(
-          scale: _pressed ? 1.08 : _hovered ? 1.04 : 1.0,
-          duration: const Duration(milliseconds: 150),
+          scale: _pressed ? 0.94 : (_hovered ? 1.04 : 1.0),
+          duration: Duration(milliseconds: _pressed ? 70 : 160),
+          curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
-              color: active ? color.withOpacity(0.18) : Colors.white.withOpacity(0.07),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: active
+                    ? [
+                        color.withValues(alpha: 0.24),
+                        ArenaColors.feltDark.withValues(alpha: 0.95),
+                      ]
+                    : [
+                        ArenaColors.panelLight,
+                        ArenaColors.inkSoft,
+                      ],
+              ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: active ? color.withOpacity(0.7) : Colors.white.withOpacity(0.12),
-                width: active ? 1.5 : 1.0,
+                color: active
+                    ? ArenaColors.gold
+                    : ArenaColors.gold.withValues(alpha: 0.22),
+                width: active ? 1.6 : 1.0,
               ),
-              boxShadow: active
-                  ? [BoxShadow(color: color.withOpacity(0.35), blurRadius: 20, spreadRadius: 2)]
-                  : [],
+              boxShadow: [
+                BoxShadow(
+                  color: ArenaColors.ink,
+                  offset: Offset(0, _pressed ? 0.5 : 2.5),
+                  blurRadius: 0,
+                ),
+                if (active)
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.34),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -150,25 +200,24 @@ class _SuitButtonState extends State<_SuitButton> {
                 Text(
                   _suitSymbol(widget.suit),
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: 30,
                     color: color,
-                    fontWeight: FontWeight.bold,
                     height: 1.0,
                     shadows: [
                       Shadow(
-                        color: color.withOpacity(active ? 0.9 : 0.4),
-                        blurRadius: active ? 16 : 8,
+                        color: color.withValues(alpha: active ? 0.75 : 0.3),
+                        blurRadius: active ? 14 : 6,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
                   name,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: active ? color : color.withOpacity(0.6),
-                    fontWeight: FontWeight.w800,
+                  style: ArenaText.ui(
+                    size: 11,
+                    color: active ? ArenaColors.goldHighlight : ArenaColors.creamMuted,
+                    weight: FontWeight.w700,
                   ),
                 ),
               ],

@@ -42,7 +42,7 @@ class RankInfo {
     TierDef(name: "Bronze",       min: 100,  max: 199,  icon: "assets/images/rank_bronze.png",      color: Color(0xFFCD7F32)),
     TierDef(name: "Silver",       min: 200,  max: 299,  icon: "assets/images/rank_silver.png",      color: Color(0xFFC0C0C0)),
     TierDef(name: "Gold",         min: 300,  max: 399,  icon: "assets/images/rank_gold.png",        color: Color(0xFFFFD700)),
-    TierDef(name: "Platinum",     min: 400,  max: 599,  icon: "assets/images/rank_platinum.png",    color: Color(0xFF48E5C2)),
+    TierDef(name: "Platinum",     min: 400,  max: 599,  icon: "assets/images/rank_platinum.png",    color: Color(0xFF3BC48D)),
     TierDef(name: "Diamond",      min: 600,  max: 799,  icon: "assets/images/rank_diamond.png",     color: Color(0xFFB9F2FF)),
     TierDef(name: "Master",       min: 800,  max: 999,  icon: "assets/images/rank_master.png",      color: Color(0xFFFF6B6B)),
     TierDef(name: "Grandmaster",  min: 1000, max: 9999, icon: "assets/images/rank_grandmaster.png", color: Color(0xFFFFC857)),
