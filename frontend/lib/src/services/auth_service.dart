@@ -156,6 +156,7 @@ class AuthService {
   /// a hung prompt would otherwise wedge signOut/disconnect too.
   Future<GoogleSwitchResult> switchGoogleAccount({
     Duration promptTimeout = kGooglePromptTimeout,
+    bool promptChooser = true,
   }) async {
     try {
       await googleSignIn.signOut().timeout(const Duration(seconds: 5));
@@ -166,6 +167,9 @@ class AuthService {
       await googleSignIn.disconnect().timeout(const Duration(seconds: 5));
     } catch (error) {
       debugPrint('AuthService: Google disconnect for account switch failed: $error');
+    }
+    if (!promptChooser) {
+      return GoogleSwitchResult.suppressed;
     }
     try {
       // signInSilently() on web drives the GIS prompt (One Tap / FedCM
@@ -406,9 +410,12 @@ class AuthService {
     }
 
     final requestedName = username?.trim();
-    final safeName = requestedName == null || requestedName.isEmpty
+    // Truncate safely by UTF-16 code units so emoji names never exceed the
+    // backend's 24-char limit or split a surrogate pair.
+    String safeName = requestedName == null || requestedName.isEmpty
         ? 'Player'
-        : String.fromCharCodes(requestedName.runes.take(24));
+        : _truncateUtf16(requestedName, 24);
+    if (safeName.isEmpty) safeName = 'Player';
 
     final response = await http.post(
       Uri.parse('$baseUrl/auth/google'),
@@ -432,18 +439,15 @@ class AuthService {
     final savedUsername = user['username'] as String;
     final hasChosenUsername = user['hasChosenUsername'] as bool? ?? false;
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('jwt', token);
-    await prefs.setString('userId', userId);
-    await prefs.setString('username', savedUsername);
-
-    return GuestSession(
+    final session = GuestSession(
       token: token,
       userId: userId,
       username: savedUsername,
       hasChosenUsername: hasChosenUsername,
       isGuest: user['guest'] == true,
     );
+    await saveSession(session);
+    return session;
   }
 
   Future<Map<String, dynamic>> fetchMe(String token) async {
@@ -566,11 +570,24 @@ class AuthService {
     return List<Map<String, dynamic>>.from(data['users']);
   }
 
+  String _truncateUtf16(String input, int maxCodeUnits) {
+    if (input.length <= maxCodeUnits) return input;
+    var end = maxCodeUnits;
+    if (end > 0) {
+      final code = input.codeUnitAt(end - 1);
+      // Do not leave a dangling high surrogate.
+      if (code >= 0xD800 && code <= 0xDBFF) end--;
+    }
+    return input.substring(0, end).trim();
+  }
+
   Future<void> clearSession() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('jwt');
     await prefs.remove('userId');
     await prefs.remove('username');
+    await prefs.remove('hasChosenUsername');
+    await prefs.remove('isGuest');
   }
 
   Future<List<Map<String, dynamic>>> fetchAchievements(String token) async {

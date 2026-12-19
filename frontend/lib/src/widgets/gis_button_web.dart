@@ -54,14 +54,17 @@ class _GisButtonState extends State<GisButton> {
   }
 
   Widget _renderButton() {
+    final safeWidth = widget.minimumWidth.clamp(widget.compact ? 140.0 : 200.0, 400.0);
     return google_sign_in_web.renderButton(
       configuration: google_sign_in_web.GSIButtonConfiguration(
         type: google_sign_in_web.GSIButtonType.standard,
         theme: google_sign_in_web.GSIButtonTheme.filledBlack,
         size: google_sign_in_web.GSIButtonSize.large,
-        text: google_sign_in_web.GSIButtonText.signinWith,
+        text: widget.compact
+            ? google_sign_in_web.GSIButtonText.signin
+            : google_sign_in_web.GSIButtonText.signinWith,
         shape: google_sign_in_web.GSIButtonShape.rectangular,
-        minimumWidth: widget.minimumWidth,
+        minimumWidth: safeWidth,
       ),
     );
   }

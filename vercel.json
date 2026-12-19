@@ -8,6 +8,29 @@
   ],
   "routes": [
     {
+      "src": "/index\\.html$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+      },
+      "dest": "frontend/build/web/index.html"
+    },
+    {
+      "src": "/(flutter_bootstrap\\.js|flutter_service_worker\\.js|main\\.dart\\.js|backend_config\\.js)$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "dest": "frontend/build/web/$1"
+    },
+    {
+      "src": "/$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+      },
+      "dest": "frontend/build/web/index.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "frontend/build/web/$1"
     }

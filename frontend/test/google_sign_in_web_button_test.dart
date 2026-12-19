@@ -465,4 +465,40 @@ void main() {
     expect(spies.errors, isEmpty);
     await tester.pump(const Duration(milliseconds: 300));
   });
+
+  test(
+      'AuthService.switchGoogleAccount skips prompt when promptChooser is false',
+      () async {
+    final auth = AuthService();
+    final result = await auth.switchGoogleAccount(promptChooser: false);
+
+    expect(result, GoogleSwitchResult.suppressed);
+    expect(fakePlatform.signOutCalled, isTrue);
+    expect(fakePlatform.disconnectCalled, isTrue);
+    expect(fakePlatform.signInSilentlyCalls, 0);
+  });
+
+  testWidgets('preferOfficialButton renders GisButton immediately without custom button',
+      (WidgetTester tester) async {
+    final googleSignIn = GoogleSignIn(
+      scopes: const <String>['email', 'profile', 'openid'],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GoogleSignInWebButton(
+            googleSignIn: googleSignIn,
+            preferOfficialButton: true,
+            onIdToken: (_, __) async {},
+            onError: (_) {},
+            onSwitchAccount: () async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(GisButton), findsOneWidget);
+    expect(find.text('Sign in with Google'), findsNothing);
+  });
 }

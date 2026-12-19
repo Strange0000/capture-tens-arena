@@ -185,12 +185,15 @@ class _LobbyScreenState extends State<LobbyScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
         app.clearError();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(msg),
+              backgroundColor: ArenaColors.danger,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
       });
     }
 

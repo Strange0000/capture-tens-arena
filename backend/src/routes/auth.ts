@@ -23,8 +23,9 @@ authRouter.post("/google", async (req, res, next) => {
   try {
     const body = z.object({
       idToken: z.string().min(1),
-      // PR-A (G8): usernames are capped at 24 everywhere (model maxlength).
-      username: z.string().min(1).max(24).optional(),
+      // Google display names can exceed 24 chars or contain multi-unit emojis;
+      // authService safely normalizes/truncates the first-login candidate to 24.
+      username: z.string().min(1).max(100).optional(),
     }).parse(req.body);
 
     // Verify the Google ID token

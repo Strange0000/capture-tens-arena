@@ -157,13 +157,22 @@ class _GameScreenState extends State<GameScreen> {
       setState(() {
         _waitSeconds++;
       });
-      // Silent auto-retry loop: re-emit startOffline every 4 seconds
-      // without interrupting the player or showing raw errors on screen
-      if (_waitSeconds % 4 == 0 && _waitSeconds < 28) {
+      // Only reconnect if the socket is genuinely idle/disconnected so we
+      // never abort an in-flight cold-start handshake or fallback retry.
+      if (_waitSeconds % 8 == 0 &&
+          _waitSeconds < 28 &&
+          !app.socket.connected &&
+          !app.socket.isConnecting) {
+        debugPrint('[GameScreen] Reconnecting idle socket at $_waitSeconds seconds...');
+        app.reconnectSocket();
+      }
+      // Silent retry for offline bot matches only (never hijack a ranked queue).
+      if (_waitSeconds % 6 == 0 &&
+          _waitSeconds < 28 &&
+          app.socket.connected &&
+          app.lobbyStatus != LobbyStatus.queuing &&
+          app.roomCode == null) {
         debugPrint('[GameScreen] Silent auto-retry at $_waitSeconds seconds...');
-        if (!app.socket.connected) {
-          app.reconnectSocket();
-        }
         app.startOffline(_lastMatchDifficulty ?? 'hard');
       }
       if (_waitSeconds >= 30) {

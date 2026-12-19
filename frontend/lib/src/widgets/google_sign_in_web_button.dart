@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../services/auth_service.dart' show kGooglePromptTimeout;
+import '../theme.dart';
 import 'gis_button.dart';
 import 'popup_close_tracker.dart';
 
@@ -56,6 +57,7 @@ class GoogleSignInWebButton extends StatefulWidget {
     required this.onSwitchAccount,
     this.popupCloseTracker,
     this.compact = false,
+    this.preferOfficialButton = false,
     this.promptTimeout = kGooglePromptTimeout,
     this.exchangeTimeout = const Duration(seconds: 75),
   });
@@ -77,6 +79,11 @@ class GoogleSignInWebButton extends StatefulWidget {
   /// the real window blur/focus tracker.
   final PopupCloseTracker? popupCloseTracker;
   final bool compact;
+
+  /// When true, renders the official Google Identity Services button
+  /// immediately as the primary action instead of gating it behind One Tap /
+  /// FedCM (`signInSilently`), which browsers frequently suppress or cool down.
+  final bool preferOfficialButton;
 
   /// Bound for a GIS prompt that never resolves (e.g. Error 400
   /// origin_mismatch: GIS never fires a prompt moment). Injectable so
@@ -301,16 +308,62 @@ class _GoogleSignInWebButtonState extends State<GoogleSignInWebButton> {
       context: context,
       barrierDismissible: true,
       builder: (context) => AlertDialog(
-        title: const Text('Sign in with Google?'),
-        content: Text('Continue as $name (${account.email})?'),
+        backgroundColor: ArenaColors.panelElevated,
+        shape: BeveledRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(
+            color: ArenaColors.gold.withValues(alpha: 0.72),
+            width: 1.4,
+          ),
+        ),
+        title: Text(
+          'Sign in with Google?',
+          style: ArenaText.display(
+            size: 22,
+            weight: FontWeight.w900,
+            color: ArenaColors.cream,
+            letterSpacing: 0.8,
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+        content: Text(
+          'Continue as $name (${account.email})?',
+          style: ArenaText.ui(
+            size: 13.5,
+            color: ArenaColors.creamMuted,
+            weight: FontWeight.w500,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(_ConfirmChoice.switchAccount),
-            child: const Text('Use a different account'),
+            child: Text(
+              'Use a different account',
+              style: ArenaText.ui(
+                size: 12.5,
+                color: ArenaColors.goldSoft,
+                weight: FontWeight.w600,
+              ),
+            ),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(_ConfirmChoice.cont),
-            child: const Text('Continue'),
+            style: FilledButton.styleFrom(
+              backgroundColor: ArenaColors.gold,
+              foregroundColor: ArenaColors.ink,
+              shape: BeveledRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+            child: Text(
+              'Continue',
+              style: ArenaText.display(
+                size: 15,
+                weight: FontWeight.w900,
+                letterSpacing: 0.8,
+                color: ArenaColors.ink,
+              ),
+            ),
           ),
         ],
       ),
@@ -409,6 +462,41 @@ class _GoogleSignInWebButtonState extends State<GoogleSignInWebButton> {
             ? constraints.maxWidth
             : desiredWidth;
         final busy = _signInInProgress || _googleBusy;
+        if (widget.preferOfficialButton) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              SizedBox(
+                width: buttonWidth,
+                height: 50,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    IgnorePointer(
+                      ignoring: busy,
+                      child: Opacity(
+                        opacity: busy ? 0.45 : 1,
+                        child: GisButton(
+                          minimumWidth: buttonWidth,
+                          compact: widget.compact,
+                        ),
+                      ),
+                    ),
+                    if (_exchanging || _googleBusy)
+                      const Positioned(
+                        right: 10,
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

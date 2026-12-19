@@ -9,7 +9,9 @@ class SocketService {
   String? _connectedBaseUrl;
   final List<_PendingEmit> _pendingEmits = [];
   int _fallbackStage = 0;
+  int _connectGeneration = 0;
   bool _retryingTransport = false;
+  bool _isConnecting = false;
 
   static List<List<String>> _transportStrategies() => [
         ['websocket', 'polling'],
@@ -19,6 +21,7 @@ class SocketService {
       ];
 
   bool get connected => _socket?.connected ?? false;
+  bool get isConnecting => _isConnecting;
 
   void connect({
     required String token,
@@ -51,13 +54,17 @@ class SocketService {
     // with the exact same credentials — a redundant reconnect fires an
     // asynchronous disconnect on the old socket that would falsely mark
     // the user offline on the server.
-    if (_socket != null && _socket!.connected && _connectedToken == token && _connectedBaseUrl == baseUrl) {
-      print('[Socket] Already connected with same token to $baseUrl, reusing connection');
+    if (_socket != null &&
+        (_socket!.connected || _isConnecting) &&
+        _connectedToken == token &&
+        _connectedBaseUrl == baseUrl) {
+      print('[Socket] Already connected or connecting with same token to $baseUrl, reusing connection');
       return;
     }
 
     _connectedToken = token;
     _connectedBaseUrl = baseUrl;
+    _connectGeneration++;
     _fallbackStage = 0;
     _retryingTransport = false;
     _pendingEmits.clear();
@@ -118,6 +125,9 @@ class SocketService {
     required void Function(String msg) onError,
     void Function()? onConnected,
   }) {
+    final generation = _connectGeneration;
+    _isConnecting = true;
+    _socket?.clearListeners();
     _socket?.disconnect();
     _socket?.dispose();
 
@@ -146,19 +156,29 @@ class SocketService {
     void handleTransportFailure(String rawMsg) {
       final lower = rawMsg.toLowerCase();
       final isTransportExhausted = lower.contains('no transport') ||
+          lower.contains('transport error') ||
           lower.contains('xhr poll error') ||
           lower.contains('websocket error') ||
           lower.contains('timeout');
+      if (isTransportExhausted && _retryingTransport && _connectGeneration == generation) {
+        return;
+      }
       if (isTransportExhausted &&
           !_retryingTransport &&
+          _connectGeneration == generation &&
           _connectedToken == token &&
           _connectedBaseUrl == baseUrl &&
           _fallbackStage < strategies.length - 1) {
         _retryingTransport = true;
+        _isConnecting = true;
         _fallbackStage++;
         print('[Socket] Transport issue ($rawMsg) — retrying with strategy ${strategies[_fallbackStage]}');
         Future.delayed(const Duration(milliseconds: 500), () {
-          if (_connectedToken != token || _connectedBaseUrl != baseUrl) return;
+          if (_connectGeneration != generation ||
+              _connectedToken != token ||
+              _connectedBaseUrl != baseUrl) {
+            return;
+          }
           _retryingTransport = false;
           _openSocketWithStrategy(
             token: token,
@@ -190,7 +210,8 @@ class SocketService {
         });
         return;
       }
-      if (lower.contains('no transport')) {
+      _isConnecting = false;
+      if (lower.contains('no transport') || isTransportExhausted) {
         onError('Unable to reach game server right now. Check your connection and refresh.');
       } else {
         onError(rawMsg);
@@ -201,6 +222,7 @@ class SocketService {
       ..on('connect', (_) {
         _fallbackStage = 0;
         _retryingTransport = false;
+        _isConnecting = false;
         print('[Socket] Connected to $baseUrl via $transports');
         // Replay any events that were emitted before connection was ready
         if (_pendingEmits.isNotEmpty) {
@@ -265,8 +287,12 @@ class SocketService {
   }
 
   void disconnect() {
+    _connectGeneration++;
     _connectedToken = null;
     _connectedBaseUrl = null;
+    _retryingTransport = false;
+    _isConnecting = false;
+    _socket?.clearListeners();
     _socket?.disconnect();
     _socket?.dispose();
     _socket = null;

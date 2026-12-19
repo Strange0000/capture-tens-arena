@@ -59,6 +59,9 @@ export async function loginWithGoogle(profile: { googleId: string; email?: strin
   // (hasChosenUsername stays false).
   let candidate = sanitizeUsernameBase(cleanUsername);
   if (candidate.length < 3) candidate = fallbackUsername(cleanUsername);
+  const updateFields: { lastSeenAt: Date; avatarUrl?: string } = { lastSeenAt: new Date() };
+  if (cleanAvatarUrl) updateFields.avatarUrl = cleanAvatarUrl;
+
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const user = await UserModel.findOneAndUpdate(
@@ -71,7 +74,7 @@ export async function loginWithGoogle(profile: { googleId: string; email?: strin
             usernameLower: candidate.toLowerCase(),
             hasChosenUsername: false,
           },
-          $set: { avatarUrl: cleanAvatarUrl, lastSeenAt: new Date() },
+          $set: updateFields,
         },
         { upsert: true, new: true },
       );

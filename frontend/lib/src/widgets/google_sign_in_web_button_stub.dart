@@ -17,6 +17,7 @@ class GoogleSignInWebButton extends StatelessWidget {
     required this.onError,
     required this.onSwitchAccount,
     this.compact = false,
+    this.preferOfficialButton = false,
   });
 
   final GoogleSignIn googleSignIn;
@@ -26,6 +27,7 @@ class GoogleSignInWebButton extends StatelessWidget {
   /// Accepted for API parity with the web button; never called off-web.
   final Future<void> Function() onSwitchAccount;
   final bool compact;
+  final bool preferOfficialButton;
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

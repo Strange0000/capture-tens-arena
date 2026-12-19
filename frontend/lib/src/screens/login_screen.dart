@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen>
     final app = context.read<AppState>();
     GoogleSwitchResult result;
     try {
-      result = await app.auth.switchGoogleAccount();
+      result = await app.auth.switchGoogleAccount(promptChooser: !kIsWeb);
     } finally {
       if (mounted) setState(() => _switchingGoogle = false);
     }
@@ -666,6 +666,7 @@ class _LoginScreenState extends State<LoginScreen>
         key: ValueKey('google-$_googleButtonKey'),
         googleSignIn: app.auth.googleSignIn,
         compact: compact,
+        preferOfficialButton: true,
         onSwitchAccount: _switchGoogleAccount,
         onIdToken: (idToken, username) async {
           setState(() {
@@ -693,12 +694,13 @@ class _LoginScreenState extends State<LoginScreen>
         },
         onError: (error) {
           if (!mounted) return;
+          final isHint = error.toString().contains('prompt suppressed');
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
                 content: Text(_friendlyGoogleError(error)),
-                backgroundColor: ArenaColors.danger,
+                backgroundColor: isHint ? ArenaColors.panelElevated : ArenaColors.danger,
                 duration: const Duration(seconds: 4),
               ),
             );
@@ -763,21 +765,17 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         ),
         const SizedBox(height: 12),
-        Row(children: [
-          Expanded(
-            child: RoyalGoldButton(
-              label: 'New Guest',
-              icon: Icons.person_add_rounded,
-              loading: false,
-              onTap: _loginAsGuest,
-              primary: false,
-              height: 48,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: _buildGoogleButton(app, compact: true)),
-        ]),
-        const SizedBox(height: 8),
+        RoyalGoldButton(
+          label: 'New Guest',
+          icon: Icons.person_add_rounded,
+          loading: false,
+          onTap: _loginAsGuest,
+          primary: false,
+          height: 46,
+        ),
+        const SizedBox(height: 10),
+        _buildGoogleButton(app, compact: false),
+        const SizedBox(height: 6),
         _buildSwitchGoogleAccountButton(),
       ]);
     }
