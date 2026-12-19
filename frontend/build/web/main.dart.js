@@ -52201,11 +52201,10 @@ c.CL()}B.b.W(g.d)
 c=t.N
 b=t.z
 s=A.x(c,b)
-s.p(0,"transports",A.a(["websocket"],t.s))
-s.p(0,"extraHeaders",A.x(c,b))
+s.p(0,"transports",A.a(["polling","websocket"],t.s))
 s.p(0,"auth",A.a8(["token",c3],b,b))
 s.p(0,e,!0)
-s.G(0,"autoConnect")
+s.p(0,"autoConnect",!1)
 s.G(0,"reconnection")
 r=A.dk(a)
 q=r.geD()+"://"+r.gkE(r)+":"+r.gqz(r)
