@@ -6,4 +6,4 @@
 // already swaps the whole GoogleSignInWebButton for a stub off-web, and the
 // widget test pumps the real widget against a fake platform.
 export 'gis_button_stub.dart'
-    if (dart.library.html) 'gis_button_web.dart';
+    if (dart.library.js_interop) 'gis_button_web.dart';

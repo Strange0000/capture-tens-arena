@@ -11,7 +11,7 @@ import '../widgets/arena_loading.dart';
 import '../widgets/hero_card_fan.dart';
 import '../widgets/royal_widgets.dart';
 import '../widgets/google_sign_in_web_button_stub.dart'
-    if (dart.library.html) '../widgets/google_sign_in_web_button.dart' as google_web;
+    if (dart.library.js_interop) '../widgets/google_sign_in_web_button.dart' as google_web;
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

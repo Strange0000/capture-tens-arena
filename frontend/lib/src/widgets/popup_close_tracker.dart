@@ -5,4 +5,4 @@
 // login screen's own conditional import already swaps the whole
 // GoogleSignInWebButton for a stub off-web.
 export 'popup_close_tracker_stub.dart'
-    if (dart.library.html) 'popup_close_tracker_web.dart';
+    if (dart.library.js_interop) 'popup_close_tracker_web.dart';
