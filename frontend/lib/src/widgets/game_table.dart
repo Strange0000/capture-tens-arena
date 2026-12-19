@@ -487,6 +487,7 @@ class _PlayerChip extends StatelessWidget {
         isMyTeam: isMyTeam,
         avatarSize: avatarSize,
         chipWidth: chipWidth,
+        isMe: relativeSeat == 0,
       );
     }
     return Column(
@@ -740,6 +741,7 @@ class _TimedChip extends StatefulWidget {
     required this.isMyTeam,
     this.avatarSize = 38.0,
     this.chipWidth = 172.0,
+    this.isMe = false,
   });
 
   final MatchPlayer player;
@@ -751,6 +753,7 @@ class _TimedChip extends StatefulWidget {
   final bool isMyTeam;
   final double avatarSize;
   final double chipWidth;
+  final bool isMe;
 
   @override
   State<_TimedChip> createState() => _TimedChipState();
@@ -810,6 +813,7 @@ class _TimedChipState extends State<_TimedChip> {
           size: widget.avatarSize,
           timerProgress: _progress,
           timerColor: timerColor,
+          isMe: widget.isMe,
         ),
         const SizedBox(height: 3),
         _NamePill(

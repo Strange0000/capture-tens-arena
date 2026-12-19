@@ -8,6 +8,15 @@ class SocketService {
   String? _connectedToken;
   String? _connectedBaseUrl;
   final List<_PendingEmit> _pendingEmits = [];
+  int _fallbackStage = 0;
+  bool _retryingTransport = false;
+
+  static List<List<String>> _transportStrategies() => [
+        ['websocket', 'polling'],
+        ['polling', 'websocket'],
+        ['polling'],
+        ['websocket'],
+      ];
 
   bool get connected => _socket?.connected ?? false;
 
@@ -49,23 +58,150 @@ class SocketService {
 
     _connectedToken = token;
     _connectedBaseUrl = baseUrl;
+    _fallbackStage = 0;
+    _retryingTransport = false;
+    _pendingEmits.clear();
+
+    _openSocketWithStrategy(
+      token: token,
+      baseUrl: baseUrl,
+      onMatchState: onMatchState,
+      onMatchCreated: onMatchCreated,
+      onQueueJoined: onQueueJoined,
+      onQueueCancelled: onQueueCancelled,
+      onRoomCreated: onRoomCreated,
+      onRoomJoined: onRoomJoined,
+      onRoomUpdated: onRoomUpdated,
+      onRoomInvited: onRoomInvited,
+      onRoomLeft: onRoomLeft,
+      onPartyUpdated: onPartyUpdated,
+      onPartyInvited: onPartyInvited,
+      onRankUpdated: onRankUpdated,
+      onFriendStatus: onFriendStatus,
+      onFriendsChanged: onFriendsChanged,
+      onFriendsStatusList: onFriendsStatusList,
+      onPartyInviteSent: onPartyInviteSent,
+      onPartyDeclined: onPartyDeclined,
+      onEmoteReceived: onEmoteReceived,
+      onAchievementUnlocked: onAchievementUnlocked,
+      onPlayerBotReplaced: onPlayerBotReplaced,
+      onMatchAnnouncement: onMatchAnnouncement,
+      onError: onError,
+      onConnected: onConnected,
+    );
+  }
+
+  void _openSocketWithStrategy({
+    required String token,
+    required String baseUrl,
+    required StateCallback onMatchState,
+    required VoidJsonCallback onMatchCreated,
+    required VoidJsonCallback onQueueJoined,
+    required VoidJsonCallback onQueueCancelled,
+    required VoidJsonCallback onRoomCreated,
+    required VoidJsonCallback onRoomJoined,
+    required VoidJsonCallback onRoomUpdated,
+    required VoidJsonCallback onRoomInvited,
+    required void Function() onRoomLeft,
+    required VoidJsonCallback onPartyUpdated,
+    required VoidJsonCallback onPartyInvited,
+    required VoidJsonCallback onRankUpdated,
+    required VoidJsonCallback onFriendStatus,
+    required VoidJsonCallback onFriendsChanged,
+    required VoidJsonCallback onFriendsStatusList,
+    required VoidJsonCallback onPartyInviteSent,
+    required VoidJsonCallback onPartyDeclined,
+    required VoidJsonCallback onEmoteReceived,
+    required VoidJsonCallback onAchievementUnlocked,
+    required VoidJsonCallback onPlayerBotReplaced,
+    VoidJsonCallback? onMatchAnnouncement,
+    required void Function(String msg) onError,
+    void Function()? onConnected,
+  }) {
     _socket?.disconnect();
     _socket?.dispose();
-    _pendingEmits.clear();
+
+    // Always allocate a brand-new list because socket_io_client 2.x mutates
+    // opts['transports'] in place via removeAt(0) when a transport throws,
+    // which otherwise leaves the list permanently empty ("No transports available").
+    final strategies = _transportStrategies();
+    final transports = List<String>.from(strategies[_fallbackStage]);
+
     _socket = io.io(
       baseUrl,
       io.OptionBuilder()
-          .setTransports(['polling', 'websocket'])
+          .setPath('/socket.io/')
+          .setTransports(transports)
           .setAuth({'token': token})
+          .setTimeout(20000)
+          .setReconnectionAttempts(6)
+          .setReconnectionDelay(1200)
+          .setReconnectionDelayMax(5000)
           .enableForceNew()
           .disableAutoConnect()
           .enableReconnection()
           .build(),
     );
 
+    void handleTransportFailure(String rawMsg) {
+      final lower = rawMsg.toLowerCase();
+      final isTransportExhausted = lower.contains('no transport') ||
+          lower.contains('xhr poll error') ||
+          lower.contains('websocket error') ||
+          lower.contains('timeout');
+      if (isTransportExhausted &&
+          !_retryingTransport &&
+          _connectedToken == token &&
+          _connectedBaseUrl == baseUrl &&
+          _fallbackStage < strategies.length - 1) {
+        _retryingTransport = true;
+        _fallbackStage++;
+        print('[Socket] Transport issue ($rawMsg) — retrying with strategy ${strategies[_fallbackStage]}');
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (_connectedToken != token || _connectedBaseUrl != baseUrl) return;
+          _retryingTransport = false;
+          _openSocketWithStrategy(
+            token: token,
+            baseUrl: baseUrl,
+            onMatchState: onMatchState,
+            onMatchCreated: onMatchCreated,
+            onQueueJoined: onQueueJoined,
+            onQueueCancelled: onQueueCancelled,
+            onRoomCreated: onRoomCreated,
+            onRoomJoined: onRoomJoined,
+            onRoomUpdated: onRoomUpdated,
+            onRoomInvited: onRoomInvited,
+            onRoomLeft: onRoomLeft,
+            onPartyUpdated: onPartyUpdated,
+            onPartyInvited: onPartyInvited,
+            onRankUpdated: onRankUpdated,
+            onFriendStatus: onFriendStatus,
+            onFriendsChanged: onFriendsChanged,
+            onFriendsStatusList: onFriendsStatusList,
+            onPartyInviteSent: onPartyInviteSent,
+            onPartyDeclined: onPartyDeclined,
+            onEmoteReceived: onEmoteReceived,
+            onAchievementUnlocked: onAchievementUnlocked,
+            onPlayerBotReplaced: onPlayerBotReplaced,
+            onMatchAnnouncement: onMatchAnnouncement,
+            onError: onError,
+            onConnected: onConnected,
+          );
+        });
+        return;
+      }
+      if (lower.contains('no transport')) {
+        onError('Unable to reach game server right now. Check your connection and refresh.');
+      } else {
+        onError(rawMsg);
+      }
+    }
+
     _socket!
       ..on('connect', (_) {
-        print('[Socket] Connected to $baseUrl');
+        _fallbackStage = 0;
+        _retryingTransport = false;
+        print('[Socket] Connected to $baseUrl via $transports');
         // Replay any events that were emitted before connection was ready
         if (_pendingEmits.isNotEmpty) {
           print('[Socket] Replaying ${_pendingEmits.length} pending events');
@@ -74,13 +210,11 @@ class SocketService {
           }
           _pendingEmits.clear();
         }
-        // PR-B (F5): a (re)connect is a fresh chance to pull friend
-        // state the client may have missed while offline.
         onConnected?.call();
       })
       ..on('connect_error', (err) {
         print('[Socket] Connection error to $baseUrl: $err');
-        onError(err.toString());
+        handleTransportFailure(err.toString());
       })
       ..on('disconnect', (reason) => print('[Socket] Disconnected: $reason'))
       ..on('match:state', (data) {
@@ -123,10 +257,10 @@ class SocketService {
       ..on('error', (data) {
         final msg = data is Map ? (data['message'] ?? 'Socket error') : data.toString();
         print('[Socket] Socket error: $msg');
-        onError(msg as String);
+        handleTransportFailure(msg.toString());
       });
 
-    print('[Socket] Initiating connect to $baseUrl');
+    print('[Socket] Initiating connect to $baseUrl with $transports');
     _socket!.connect();
   }
 
