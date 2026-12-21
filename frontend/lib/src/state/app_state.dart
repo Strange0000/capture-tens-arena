@@ -578,6 +578,11 @@ class AppState extends ChangeNotifier {
     errorMessage = msg;
     if (msg.contains('Invalid auth token') || msg.contains('Missing auth token')) {
       logout();
+    } else if (msg.contains('User is not seated in this match') && match != null) {
+      _leftMatchIds.add(match!.id);
+      match = null;
+      lobbyStatus = LobbyStatus.idle;
+      notifyListeners();
     } else {
       notifyListeners();
     }
@@ -610,8 +615,19 @@ class AppState extends ChangeNotifier {
   }
 
   void _onPlayerBotReplaced(Map<String, dynamic> json) {
+    final replacedId = json['userId']?.toString();
     final uName = json['username']?.toString() ?? 'A player';
     final reason = json['reason']?.toString() ?? 'left';
+    if (replacedId != null && replacedId == userId && match != null) {
+      _leftMatchIds.add(match!.id);
+      match = null;
+      lobbyStatus = LobbyStatus.idle;
+      errorMessage = reason == 'disconnected'
+          ? 'You were disconnected for too long. A bot took your seat.'
+          : 'You left the match.';
+      notifyListeners();
+      return;
+    }
     if (reason == 'inactive') {
       matchAnnouncement = '$uName was inactive and left the game. Bot took over!';
     } else {

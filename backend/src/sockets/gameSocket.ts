@@ -446,8 +446,14 @@ export function registerGameSockets(io: Server) {
       try {
         const state = requireMatch(matchId);
         const seat = seatForUser(state.players, userId);
+        const pendingGrace = disconnectGraceTimers.get(userId);
+        if (pendingGrace) {
+          clearTimeout(pendingGrace);
+          disconnectGraceTimers.delete(userId);
+        }
         if (state.players[seat]) {
           state.players[seat].timeoutCount = 0;
+          state.players[seat].connected = true;
         }
         selectPowerSuit(state, seat, suit);
         dealRemainingCards(state);
@@ -467,8 +473,14 @@ export function registerGameSockets(io: Server) {
       try {
         const state = requireMatch(matchId);
         const seat = seatForUser(state.players, userId);
+        const pendingGrace = disconnectGraceTimers.get(userId);
+        if (pendingGrace) {
+          clearTimeout(pendingGrace);
+          disconnectGraceTimers.delete(userId);
+        }
         if (state.players[seat]) {
           state.players[seat].timeoutCount = 0;
+          state.players[seat].connected = true;
         }
         const result = playCard(state, seat, cardId);
         
@@ -560,7 +572,6 @@ export function registerGameSockets(io: Server) {
     });
 
     socket.on("disconnect", () => {
-      clearRankedBotTimer(userId);
       const sockets = userSockets.get(userId);
       let isLastSocket = true;
       if (sockets) {
@@ -572,14 +583,17 @@ export function registerGameSockets(io: Server) {
         }
       }
 
-      if (isLastSocket) {
-        onlineUsers.delete(userId);
-        matchmaking.removeFromQueue(userId);
-        for (const changedRoom of matchmaking.removeFromPrivateRooms(userId)) {
-          broadcastPrivateRoom(io, changedRoom.code, changedRoom.players);
-        }
-        broadcastFriendStatus(io, userId, "offline");
+      // If the user already reconnected on a newer socket, do not tear down
+      // their party, presence, or active match seat when the stale socket closes.
+      if (!isLastSocket) return;
+
+      clearRankedBotTimer(userId);
+      onlineUsers.delete(userId);
+      matchmaking.removeFromQueue(userId);
+      for (const changedRoom of matchmaking.removeFromPrivateRooms(userId)) {
+        broadcastPrivateRoom(io, changedRoom.code, changedRoom.players);
       }
+      broadcastFriendStatus(io, userId, "offline");
       
       const partyId = matchmaking.leaveParty(userId);
       if (partyId) {
@@ -601,12 +615,26 @@ export function registerGameSockets(io: Server) {
       matchStore.set(state);
       broadcastState(io, state.id);
       
+      const existingGrace = disconnectGraceTimers.get(userId);
+      if (existingGrace) {
+        clearTimeout(existingGrace);
+      }
+
       const graceTimer = setTimeout(() => {
         disconnectGraceTimers.delete(userId);
         const freshState = matchStore.get(state.id);
         if (!freshState || freshState.phase === "complete") return;
         const freshPlayer = freshState.players.find(p => p.userId === userId);
         if (!freshPlayer || freshPlayer.connected) return;
+
+        // If the user has an active socket again, restore connected state instead of replacing
+        const activeSockets = userSockets.get(userId);
+        if (activeSockets && activeSockets.size > 0) {
+          freshPlayer.connected = true;
+          matchStore.set(freshState);
+          broadcastState(io, freshState.id);
+          return;
+        }
         
         freshPlayer.isBot = true;
         freshPlayer.botDifficulty = "medium";
@@ -620,6 +648,11 @@ export function registerGameSockets(io: Server) {
           reason: "disconnected",
         });
         io.to(`match:${freshState.id}`).emit("match:playerBotReplaced", {
+          userId,
+          username: freshPlayer.username,
+          reason: "disconnected",
+        });
+        io.to(`user:${userId}`).emit("match:playerBotReplaced", {
           userId,
           username: freshPlayer.username,
           reason: "disconnected",
